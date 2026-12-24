@@ -21,6 +21,11 @@ const redirectCases = [
     entrypoint: "/life-stats.html?source=redirect-test#stats",
     expected: /\/src\/pages\/life-stats\.html\?source=redirect-test#stats$/,
   },
+  {
+    name: "arithmetic entrypoint preserves query parameters and hash fragments",
+    entrypoint: "/arithmetic.html?operation=addition&stage=1#mission",
+    expected: /\/src\/pages\/arithmetic\.html\?operation=addition&stage=1#mission$/,
+  },
 ];
 
 test.describe("root redirect entrypoints", () => {

@@ -13,9 +13,25 @@ Open `http://localhost:8000/game.html?level=beginner` after the server starts.
 
 ## Core Pages
 
-- `src/pages/index.html`: main landing page
-- `src/pages/level-select.html`: level selection page
-- `src/pages/game.html`: active gameplay page
+- `src/pages/index.html`: main landing page with the Arithmetic / Algebra mode selector and support links
+- `src/pages/arithmetic.html`: early-learner arithmetic mode (addition, subtraction, multiplication; 4 stages each, 8-question sessions)
+- `src/pages/level-select.html`: algebra level selection page
+- `src/pages/game.html`: active algebra gameplay page
+
+## Arithmetic Mode
+
+`src/pages/arithmetic.html` is a no-timer, choice-based track for young learners:
+
+- Three operations (`addition`, `subtraction`, `multiplication`), four stages each, scaling from
+  small numbers (up to 5) to two-digit work.
+- Eight questions per session; pass a stage with 6 of 8 first-try answers to unlock the next.
+- Progress is stored locally under `mathmaster_arithmetic_progress_v1`.
+- Question generation lives in `src/scripts/arithmetic-engine.js` (pure logic, unit-tested);
+  the DOM controller is `src/scripts/arithmetic-page.js`.
+- Deep link: `/src/pages/arithmetic.html?operation=addition&stage=1`.
+
+Support links (shared hub, Ko-fi, Wise, Paystack via hub) live on the landing page and in
+`.github/FUNDING.yml`.
 
 ## Runtime Notes
 
@@ -39,10 +55,10 @@ Open `http://localhost:8000/game.html?level=beginner` after the server starts.
 
 ## Key Docs
 
-- `Plan Genesis.md`: runtime architecture and engineering source of truth
-- `Plan Beta.md`: roadmap and execution priorities
-- `Plan Alpha.md`: product, UX, and design rules
-- `JOBCARD.md`: rolling work log
+- `docs/plans/Plan Genesis.md`: runtime architecture and engineering source of truth
+- `docs/plans/Plan Beta.md`: roadmap and execution priorities
+- `docs/plans/Plan Alpha.md`: product, UX, and design rules
+- `docs/plans/JOBCARD.md`: rolling work log
 - `docs/project-plan.md`: consolidated project plan and doc index
 - `docs/index.md`: documentation index and cross-reference map
 - `docs/SECURITY.md`: canonical output-escaping rule (`window.DomSanitizer.escapeHTML`)

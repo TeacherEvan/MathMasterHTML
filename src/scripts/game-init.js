@@ -67,7 +67,9 @@ console.log("🎮 Game initialization module loading...");
     if (navigator.webdriver) {
       document.body.classList.add("automation");
       if (window.screen?.orientation?.lock) {
-        window.screen.orientation.lock("landscape").catch(() => {});
+        window.screen.orientation.lock("landscape").catch((error) => {
+          console.warn("Landscape orientation lock unavailable:", error?.message || error);
+        });
       }
     }
 

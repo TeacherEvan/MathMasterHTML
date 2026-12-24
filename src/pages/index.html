@@ -23,6 +23,7 @@
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Exo+2:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&display=swap">
     <link rel="stylesheet" href="/src/styles/css/index.css">
+    <link rel="stylesheet" href="/src/styles/css/mode-select.css">
     <link rel="stylesheet" href="/src/styles/css/shell.dvh.css">
     <link rel="stylesheet" href="/src/styles/css/cosmic-console.css">
     <link rel="stylesheet" href="/src/styles/css/star-wars.theme.tokens.css">
@@ -97,6 +98,43 @@
                 <p>"If it is not right, do not do it; if it is not true, do not say it."</p>
                 <footer>— Marcus Aurelius</footer>
             </blockquote>
+        </section>
+
+        <section class="mode-select" data-testid="mode-select" aria-labelledby="mode-select-title">
+            <h2 id="mode-select-title" class="mode-select__title">Choose your mode</h2>
+            <div class="mode-select__grid">
+                <a class="mode-card mode-card--arithmetic" href="/src/pages/arithmetic.html" data-testid="mode-arithmetic">
+                    <span class="mode-card__badge" aria-hidden="true">+ − ×</span>
+                    <span class="mode-card__body">
+                        <span class="mode-card__name">Arithmetic <span class="mode-card__tag">New</span></span>
+                        <span class="mode-card__copy">Addition, subtraction and multiplication missions for early
+                            learners.</span>
+                    </span>
+                </a>
+                <a class="mode-card mode-card--algebra" href="/src/pages/level-select.html" data-testid="mode-algebra">
+                    <span class="mode-card__badge" aria-hidden="true">x</span>
+                    <span class="mode-card__body">
+                        <span class="mode-card__name">Algebra</span>
+                        <span class="mode-card__copy">The original symbol-rain routes: foundations, mixed ops and
+                            division.</span>
+                    </span>
+                </a>
+            </div>
+        </section>
+
+        <section class="support-block" data-testid="support-block" aria-labelledby="support-title">
+            <h2 id="support-title" class="support-block__title">Enjoying Math Master?</h2>
+            <p class="support-block__copy">It stays free with your help.</p>
+            <div class="support-block__links">
+                <a class="support-link support-link--hub" href="https://shape-keeper.vercel.app/donate.html?game=mathmaster"
+                    target="_blank" rel="noopener noreferrer" data-testid="support-hub">Support hub</a>
+                <a class="support-link" href="https://ko-fi.com/et890601" target="_blank" rel="noopener noreferrer"
+                    data-testid="support-kofi">Ko-fi</a>
+                <a class="support-link" href="https://wise.com/pay/me/ewaldtb" target="_blank" rel="noopener noreferrer"
+                    data-testid="support-wise">Wise</a>
+                <a class="support-link" href="https://shape-keeper.vercel.app/donate.html?game=mathmaster#paystack"
+                    target="_blank" rel="noopener noreferrer" data-testid="support-paystack">Paystack via hub</a>
+            </div>
         </section>
 
         <section id="life-stats-features" aria-label="Life stats at a glance" hidden></section>
@@ -288,7 +326,7 @@
 
     <!-- Service Worker Registration -->
     <script src="/src/scripts/build-version.js?v=20260503-mobile-touch-accuracy-1"></script>
-    <script src="/src/scripts/service-worker-register.js?v=20261024-gameplay-entity-obstruction-3"></script>
+    <script src="/src/scripts/service-worker-register.js?v=20261128-signature-visual-pass-1"></script>
 </body>
 
 </html>

@@ -41,7 +41,9 @@
       return;
     }
 
-    orientation.lock("landscape").catch(() => {});
+    orientation.lock("landscape").catch((error) => {
+      console.warn("Landscape orientation lock unavailable:", error?.message || error);
+    });
   }
 
   function createRipple(event, target) {

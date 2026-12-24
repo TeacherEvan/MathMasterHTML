@@ -104,10 +104,12 @@ export function checkServiceWorkerPrecacheAssets(rootDir) {
     return false;
   }
 
-  // Must match the BUILD_VERSION value used by service-worker.js so
-  // `/src/...?v=${BUILD_VERSION}` entries resolve to their real file paths.
-  const BUILD_VERSION = "20261024-gameplay-entity-obstruction-3";
+  // Resolve `${BUILD_VERSION}` placeholders with the version the service
+  // worker actually declares, instead of a hand-maintained duplicate that
+  // drifts after a cache-busting bump.
   const swSource = readFileSync(swPath, "utf8");
+  const buildVersionMatch = swSource.match(/const\s+BUILD_VERSION\s*=\s*["'`]([^"'`]+)["'`]/);
+  const BUILD_VERSION = buildVersionMatch ? buildVersionMatch[1] : "";
 
   const arrayMatch = swSource.match(/const\s+STATIC_ASSETS\s*=\s*\[\s*([\s\S]*?)\s*\]\s*;/);
   if (!arrayMatch) {

@@ -41,6 +41,17 @@ console.log("📚 Game problem manager module loading...");
     cachedStepSymbols = null;
   }
 
+  // Tracks the delayed problemCompleted dispatch so a new problem can cancel it
+  // instead of letting a stale timer advance the game twice.
+  let completionTimerId = null;
+
+  function clearCompletionTimer() {
+    if (completionTimerId !== null) {
+      clearTimeout(completionTimerId);
+      completionTimerId = null;
+    }
+  }
+
   let cachedStepSymbols = null;
   let cachedStepIndex = -1; // Track which step is cached
   let cacheInvalidated = true;
@@ -99,6 +110,9 @@ console.log("📚 Game problem manager module loading...");
     }
 
     window.hideProblemLoadingSkeleton?.(problemContainer);
+
+    // A new problem invalidates any pending completion dispatch from the old one.
+    clearCompletionTimer();
 
     // Reset indices
     currentSolutionStepIndex = 0;
@@ -208,7 +222,9 @@ console.log("📚 Game problem manager module loading...");
       window.HapticFeedback?.HapticEvents?.problemCompleted?.();
 
       // Show completion message and trigger console modal
-      setTimeout(() => {
+      clearCompletionTimer();
+      completionTimerId = setTimeout(() => {
+        completionTimerId = null;
         // Reset completion effect
         solutionContainer.style.animation = "";
 

@@ -32,6 +32,8 @@ const IGNORED_DIRECTORIES = new Set([
   "playwright-report",
   "test-results",
   ".scratch-audit",
+  // Audit reports are point-in-time evidence artifacts, not canonical docs.
+  "audits",
 ]);
 
 function isAllowedMarkdownFile(file) {

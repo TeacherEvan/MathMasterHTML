@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Math Master Arithmetic — friendly addition, subtraction, and multiplication missions for early learners.">
+    <meta name="theme-color" content="#070b14">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';">
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/src/assets/images/icon-192.png">
+
+    <title>Math Master — Arithmetic</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="/src/styles/css/arithmetic.css">
+</head>
+
+<body class="arith-page">
+    <div class="arith-stars" aria-hidden="true"></div>
+
+    <header class="arith-topbar">
+        <a class="arith-back" id="arith-home-link" href="/src/pages/index.html" data-testid="arithmetic-home-link">← Home</a>
+        <span class="arith-brand" aria-hidden="true">
+            <span class="arith-brand-mark">M</span>
+            Math Master · Arithmetic
+        </span>
+        <a class="arith-mode-link" id="arith-algebra-link" href="/src/pages/level-select.html"
+            data-testid="arithmetic-algebra-link">Algebra mode →</a>
+    </header>
+
+    <main class="arith-main">
+        <section id="arith-missions" class="arith-screen" data-testid="arithmetic-missions"
+            aria-labelledby="arith-title">
+            <p class="arith-kicker">Early learners · + − ×</p>
+            <h1 id="arith-title" class="arith-title">Arithmetic Missions</h1>
+            <p class="arith-lede">
+                Pick an operation, then a stage. Eight quick questions per mission — no timer, no pressure.
+            </p>
+            <div id="arith-operation-grid" class="arith-op-grid"></div>
+            <p class="arith-missions-hint">
+                ⭐ Pass a stage with 6 of 8 right to unlock the next one. Progress saves on this device.
+            </p>
+        </section>
+
+        <section id="arith-play" class="arith-screen" data-testid="arithmetic-play" hidden
+            aria-labelledby="arith-play-heading">
+            <h2 id="arith-play-heading" class="arith-visually-hidden">Arithmetic question</h2>
+            <div class="arith-play-top">
+                <button id="arith-quit" class="arith-btn arith-btn--ghost" type="button" data-testid="arithmetic-quit">← Missions</button>
+                <div class="arith-play-meta">
+                    <span id="arith-play-op" class="arith-chip" data-testid="arithmetic-play-operation"></span>
+                    <span id="arith-play-stage" class="arith-chip" data-testid="arithmetic-play-stage"></span>
+                </div>
+            </div>
+
+            <div class="arith-progress" role="group" aria-label="Mission progress">
+                <div id="arith-progress-dots" class="arith-dots" aria-hidden="true"></div>
+                <p id="arith-progress-text" class="arith-progress-text" data-testid="arithmetic-progress">Question 1 of 8</p>
+            </div>
+
+            <div class="arith-card">
+                <p class="arith-prompt-label">What is…</p>
+                <p id="arith-prompt" class="arith-prompt" data-testid="arithmetic-prompt" aria-live="polite"></p>
+                <div id="arith-choices" class="arith-choices" role="group" aria-label="Answer choices"></div>
+                <p id="arith-feedback" class="arith-feedback" data-testid="arithmetic-feedback" role="status"
+                    aria-live="polite"></p>
+            </div>
+            <p class="arith-cheer">Take your time — you can do it. 💛</p>
+        </section>
+
+        <section id="arith-summary" class="arith-screen" data-testid="arithmetic-summary" hidden
+            aria-labelledby="arith-summary-title">
+            <div class="arith-card arith-summary-card">
+                <p id="arith-summary-emoji" class="arith-summary-emoji" aria-hidden="true">🌟</p>
+                <h2 id="arith-summary-title" class="arith-summary-title" data-testid="arithmetic-summary-title">
+                    Mission complete!
+                </h2>
+                <div id="arith-summary-stars" class="arith-star-row" data-testid="arithmetic-summary-stars" role="img"></div>
+                <p id="arith-summary-text" class="arith-summary-text" data-testid="arithmetic-summary-text"></p>
+                <div class="arith-summary-actions">
+                    <button id="arith-next-stage" class="arith-btn arith-btn--primary" type="button"
+                        data-testid="arithmetic-next-stage" hidden>Next stage →</button>
+                    <button id="arith-replay" class="arith-btn arith-btn--secondary" type="button"
+                        data-testid="arithmetic-replay">Play again</button>
+                    <button id="arith-summary-missions" class="arith-btn arith-btn--ghost" type="button"
+                        data-testid="arithmetic-back-to-missions">All missions</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="arith-footer">
+        <span>Created by Teacher Evan</span>
+        <a href="https://shape-keeper.vercel.app/donate.html?game=mathmaster" target="_blank"
+            rel="noopener noreferrer" data-testid="arithmetic-support-link">Support this game ❤</a>
+    </footer>
+
+    <div id="arith-announcer" class="arith-visually-hidden" role="status" aria-live="polite"></div>
+
+    <script defer src="/src/scripts/arithmetic-engine.js"></script>
+    <script defer src="/src/scripts/arithmetic-page.js"></script>
+    <script defer src="/src/scripts/build-version.js"></script>
+    <script defer src="/src/scripts/service-worker-register.js"></script>
+</body>
+
+</html>

@@ -4,10 +4,10 @@ This index lists every maintained documentation surface in the repository and ho
 
 ## Root plan files (source of truth)
 
-- [`Plan Genesis.md`](Plan%20Genesis.md) — Engineering source of truth: runtime architecture, boot sequence, three-panel contracts, module families, performance rules, gameplay integrity.
-- [`Plan Beta.md`](Plan%20Beta.md) — Roadmap and execution: product priorities, decision gates, execution matrix, competition QA policy, feature tracks.
-- [`Plan Alpha.md`](Plan%20Alpha.md) — Product, UX, and design: users, design direction, color/typography/motion/layout rules, accessibility, welcome-surface contract.
-- [`JOBCARD.md`](JOBCARD.md) — Rolling work log: dated implementation history and verification results.
+- [`Plan Genesis.md`](plans/Plan%20Genesis.md) — Engineering source of truth: runtime architecture, boot sequence, three-panel contracts, module families, performance rules, gameplay integrity.
+- [`Plan Beta.md`](plans/Plan%20Beta.md) — Roadmap and execution: product priorities, decision gates, execution matrix, competition QA policy, feature tracks.
+- [`Plan Alpha.md`](plans/Plan%20Alpha.md) — Product, UX, and design: users, design direction, color/typography/motion/layout rules, accessibility, welcome-surface contract.
+- [`JOBCARD.md`](plans/JOBCARD.md) — Rolling work log: dated implementation history and verification results.
 
 ## Consolidated project plan
 

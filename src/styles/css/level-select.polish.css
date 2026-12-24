@@ -1115,3 +1115,39 @@ body.level-motion-disabled .level-card.is-active::before,
 body.level-motion-disabled .route-switcher-button::after {
   animation: none !important;
 }
+
+/* Arithmetic mode entry link (added alongside the new early-learner track) */
+.level-select-mode-link {
+  margin: 0.35rem 0 0;
+  text-align: center;
+}
+
+.level-select-mode-link a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 143, 0.32);
+  background: rgba(255, 224, 143, 0.07);
+  color: var(--welcome-gold, #ffe08f);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.level-select-mode-link a:hover,
+.level-select-mode-link a:focus-visible {
+  border-color: rgba(255, 224, 143, 0.8);
+  background: rgba(255, 224, 143, 0.14);
+}
+
+.level-select-mode-link a:focus-visible {
+  outline: 2px solid var(--welcome-gold, #ffe08f);
+  outline-offset: 2px;
+}
