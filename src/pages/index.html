@@ -7,7 +7,7 @@
     <meta name="description" content="Enter Math Master's training dossier and begin your algebra route.">
     <meta name="theme-color" content="#070b14">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';">
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self';">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
@@ -39,8 +39,8 @@
     <div class="matrix-bg" id="matrixBg" aria-hidden="true"></div>
 
     <header class="page-topbar" role="banner">
-        <span class="page-topbar__brand" aria-hidden="true">
-            <span class="page-topbar__brand-mark">M</span>
+        <span class="page-topbar__brand">
+            <span class="page-topbar__brand-mark" aria-hidden="true">M</span>
             Math Master
         </span>
         <span class="page-topbar__actions">
@@ -159,7 +159,7 @@
                 </svg>
                 Scoreboard
             </button>
-            <a id="life-stats-menu-button" class="btn btn--secondary" type="button" href="/src/pages/life-stats.html">
+            <a id="life-stats-menu-button" class="btn btn--secondary" href="/src/pages/life-stats.html">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                     <path d="M3 12h3l3-7 4 14 3-7h5" />
                 </svg>

@@ -82,7 +82,11 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("aria-pressed", String(visibleFields.includes(fk)));
-      btn.innerHTML = `<span class="swatch" style="background:${window.LifeStatsCharts.colorFor(fk)}"></span>${window.DomSanitizer.escapeHTML(meta.label)}`;
+      const swatch = document.createElement("span");
+      swatch.className = "swatch";
+      swatch.style.background = String(window.LifeStatsCharts.colorFor(fk) || "");
+      btn.appendChild(swatch);
+      btn.appendChild(document.createTextNode(String(meta.label || "")));
       btn.onclick = () => onToggle && onToggle(fk);
       legend.appendChild(btn);
     }
