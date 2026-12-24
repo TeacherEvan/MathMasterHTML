@@ -51,17 +51,36 @@ function showModuleLoadFailure(error) {
     text-align: center;
     font-family: 'Orbitron', monospace;
   `;
-  errorOverlay.innerHTML = `
-    <div style="max-width: 480px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 24px; background: rgba(20, 20, 20, 0.96); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);">
-      <h2 style="margin: 0 0 12px; font-size: 1.75rem;">Game Loading Error</h2>
-      <p style="margin: 0 0 16px; line-height: 1.5;">The gameplay shell could not finish loading. Refresh the page or return to level select.</p>
-      <p id="game-module-load-error-detail" style="margin: 0 0 20px; font-size: 0.85rem; opacity: 0.75;"></p>
-      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <button id="game-module-load-error-refresh" type="button" style="min-width: 144px; min-height: 44px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: #14a914; color: #041104; font: inherit; cursor: pointer; padding: 10px 18px;">Refresh</button>
-        <a href="level-select.html" style="display: inline-flex; align-items: center; justify-content: center; min-width: 144px; min-height: 44px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; color: #ffffff; text-decoration: none; padding: 10px 18px;">Level Select</a>
-      </div>
-    </div>
-  `;
+  // Built with DOM APIs (repo SECURITY.md: no innerHTML for structure).
+  const card = document.createElement("div");
+  card.style.cssText = "max-width: 480px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 24px; background: rgba(20, 20, 20, 0.96); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);";
+  const heading = document.createElement("h2");
+  heading.style.cssText = "margin: 0 0 12px; font-size: 1.75rem;";
+  heading.textContent = "Game Loading Error";
+  card.appendChild(heading);
+  const blurb = document.createElement("p");
+  blurb.style.cssText = "margin: 0 0 16px; line-height: 1.5;";
+  blurb.textContent = "The gameplay shell could not finish loading. Refresh the page or return to level select.";
+  card.appendChild(blurb);
+  const detail = document.createElement("p");
+  detail.id = "game-module-load-error-detail";
+  detail.style.cssText = "margin: 0 0 20px; font-size: 0.85rem; opacity: 0.75;";
+  card.appendChild(detail);
+  const actions = document.createElement("div");
+  actions.style.cssText = "display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;";
+  const refreshBtn = document.createElement("button");
+  refreshBtn.id = "game-module-load-error-refresh";
+  refreshBtn.type = "button";
+  refreshBtn.style.cssText = "min-width: 144px; min-height: 44px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: #14a914; color: #041104; font: inherit; cursor: pointer; padding: 10px 18px;";
+  refreshBtn.textContent = "Refresh";
+  actions.appendChild(refreshBtn);
+  const levelLink = document.createElement("a");
+  levelLink.href = "level-select.html";
+  levelLink.style.cssText = "display: inline-flex; align-items: center; justify-content: center; min-width: 144px; min-height: 44px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; color: #ffffff; text-decoration: none; padding: 10px 18px;";
+  levelLink.textContent = "Level Select";
+  actions.appendChild(levelLink);
+  card.appendChild(actions);
+  errorOverlay.appendChild(card);
 
   const errorDetail = errorOverlay.querySelector("#game-module-load-error-detail");
   if (errorDetail) {

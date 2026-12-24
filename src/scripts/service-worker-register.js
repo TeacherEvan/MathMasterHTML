@@ -440,6 +440,15 @@ async function registerServiceWorker() {
       },
       60 * 60 * 1000,
     );
+    // Hourly polling must not outlive the page (bfcache / SPA re-init leak).
+    const clearSwInterval = () => {
+      if (window._swUpdateInterval) {
+        clearInterval(window._swUpdateInterval);
+        window._swUpdateInterval = null;
+      }
+    };
+    window.addEventListener("pagehide", clearSwInterval, { once: true });
+    window.addEventListener("beforeunload", clearSwInterval, { once: true });
 
     dispatchPreload(100, "Ready to play.");
     if (window.GameEvents?.PRELOAD_READY) {

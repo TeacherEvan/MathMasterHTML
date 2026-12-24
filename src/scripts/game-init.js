@@ -148,11 +148,13 @@ console.log("🎮 Game initialization module loading...");
       text-align: center;
       z-index: 10000;
     `;
-    // Use static HTML for structure only; inject dynamic text safely
-    errorMsg.innerHTML = `
-      <h2>Game Loading Error</h2>
-      <p>Please refresh the page to try again.</p>
-    `;
+    // Build the notice with DOM APIs (repo SECURITY.md: no innerHTML).
+    const heading = document.createElement("h2");
+    heading.textContent = "Game Loading Error";
+    errorMsg.appendChild(heading);
+    const bodyLine = document.createElement("p");
+    bodyLine.textContent = "Please refresh the page to try again.";
+    errorMsg.appendChild(bodyLine);
     const errorContainer = document.body || document.documentElement;
     if (errorContainer) {
       errorContainer.appendChild(errorMsg);
