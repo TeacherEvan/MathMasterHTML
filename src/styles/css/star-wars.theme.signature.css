@@ -512,6 +512,30 @@ body.viewport-compact.viewport-portrait #symbol-console {
   overflow: visible !important;
 }
 
+/* --------------------------------------------------------------------------
+   6. SIGNATURE ACCENTS — Mode select, Practice drills & Practice Stats
+   -------------------------------------------------------------------------- */
+.mode-card {
+  background-image:
+    var(--sg-grid),
+    linear-gradient(160deg, oklch(0.185 0.023 255 / 0.94), oklch(0.068 0.012 264 / 0.96));
+  background-size: 32px 32px, auto;
+}
+
+.practice-question {
+  text-shadow:
+    0 1px 0 oklch(0 0 0 / 0.75),
+    0 0 24px oklch(0.855 0.110 212 / 0.42);
+}
+
+.practice-card,
+.ps-panel {
+  box-shadow:
+    inset 0 2px 0 var(--sg-line-hot),
+    inset 0 1px 0 oklch(1 0 0 / 0.1),
+    0 26px 62px -30px oklch(0 0 0 / 0.9);
+}
+
 /* Keep the tokenized focus ring above every new decorative layer. */
 *:focus-visible {
   outline: 2px solid var(--mm-focus) !important;
