@@ -132,7 +132,7 @@
       const levelName = LEVELS[index];
       const countKey = `mathmaster_problems_${levelName}`;
       const rawValue = safeGetLocalStorage(countKey);
-      const problemsCompleted = parseInt(rawValue || "0", 10);
+      const problemsCompleted = Math.max(0, parseInt(rawValue || "0", 10) || 0);
       const levelSummary = getLevelSummary(levelName, problemsCompleted);
 
       const percentage = Math.min(
@@ -165,9 +165,22 @@
 
       const progressContainer = card?.querySelector(".progress-container");
       if (progressContainer && window.AlgebraProgression?.getRouteProgression) {
+        const profile = getPlayerProfile();
+        const mergedProfile = {
+          ...(profile && typeof profile === "object" ? profile : {}),
+          levels: {
+            ...(profile?.levels && typeof profile.levels === "object" ? profile.levels : {}),
+            [levelName]: {
+              ...(profile?.levels?.[levelName] && typeof profile.levels[levelName] === "object"
+                ? profile.levels[levelName]
+                : {}),
+              problemsCompleted: levelSummary.problemsCompleted,
+            },
+          },
+        };
         const progression = window.AlgebraProgression.getRouteProgression(
           levelName,
-          getPlayerProfile(),
+          mergedProfile,
         );
         let cueEl = progressContainer.querySelector(".level-progression-cue");
         if (!cueEl) {

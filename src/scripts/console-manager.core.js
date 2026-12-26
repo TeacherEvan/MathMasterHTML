@@ -9,6 +9,7 @@ console.log("🎮 Console Manager core loading");
  *   setupKeyboardShortcuts: () => void;
  *   incrementProblemsCompleted: () => void;
  *   showSymbolSelectionModal: () => void;
+ *   _updateProgressionBanner?: () => void;
  * }} ConsoleManagerRuntime
  */
 
@@ -111,6 +112,12 @@ console.log("🎮 Console Manager core loading");
         console.log("🎉 Problem completed! Queueing console selection panel");
         runtimeConsoleManager.incrementProblemsCompleted();
         this.queueSymbolSelectionModal();
+      });
+
+      document.addEventListener("playerProfileUpdated", () => {
+        if (this.isPendingSelection) {
+          runtimeConsoleManager._updateProgressionBanner?.();
+        }
       });
 
       console.log("🎮 Console Manager ready!");

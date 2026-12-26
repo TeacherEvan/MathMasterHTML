@@ -46,7 +46,7 @@ console.log("🎮 Console Manager UI loading");
     const levelKey =
       typeof getLevelFromURL === "function"
         ? getLevelFromURL()
-        : this.level || "beginner";
+        : this.currentLevel || this.level || "beginner";
     const profile = window.PlayerStorage?.getProfile?.() || null;
     const info = window.AlgebraProgression.getRouteProgression(levelKey, profile);
 
@@ -81,6 +81,11 @@ console.log("🎮 Console Manager UI loading");
     this.updatePositionButtons();
     this.updateSelectionStatus();
     this._updateProgressionBanner?.();
+    queueMicrotask(() => {
+      if (this.isPendingSelection) {
+        this._updateProgressionBanner?.();
+      }
+    });
 
     document.body.classList.add("console-selection-active");
     document.body.classList.add("console-modal-open");

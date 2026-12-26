@@ -243,6 +243,13 @@
     elements.feedback.dataset.tone = tone || "neutral";
   }
 
+  function clearAdaptiveNote() {
+    if (!elements.adaptiveNote) return;
+    elements.adaptiveNote.hidden = true;
+    elements.adaptiveNote.textContent = "";
+    delete elements.adaptiveNote.dataset.shift;
+  }
+
   function updateDrillHud() {
     const prog = progressionApi();
     if (elements.combo) {
@@ -301,6 +308,9 @@
     elements.answer.value = "";
     elements.submit.disabled = false;
     setFeedback("", "neutral");
+    if (!state.adaptive?.lastShift) {
+      clearAdaptiveNote();
+    }
     updateDrillHud();
     elements.answer.focus({ preventScroll: true });
   }
@@ -321,9 +331,17 @@
       state.tier = api.MODES[state.mode].tiers[0];
     }
 
+    if (elements.answer) {
+      const answerInputMode = state.tier === "integers" ? "text" : "numeric";
+      elements.answer.inputMode = answerInputMode;
+      elements.answer.setAttribute?.("inputmode", answerInputMode);
+    }
+
     state.count = Math.max(1, Number(elements.count.value) || 10);
     state.deck = api.buildDeck(state.mode, state.tier);
-    state.problems = new Array(state.count);
+    state.problems = prog
+      ? new Array(state.count)
+      : api.createSession({ mode: state.mode, tier: state.tier, count: state.count });
     state.recentKeys = new Set();
     state.adaptive = prog ? prog.createAdaptiveState(state.mode, state.tier) : null;
     state.index = 0;
@@ -336,10 +354,7 @@
     state.startedAt = Date.now();
     state.pendingNextTier = null;
 
-    if (elements.adaptiveNote) {
-      elements.adaptiveNote.hidden = true;
-      elements.adaptiveNote.textContent = "";
-    }
+    clearAdaptiveNote();
 
     elements.setup.hidden = true;
     elements.recap.hidden = true;
@@ -560,6 +575,8 @@
         elements.adaptiveNote.textContent = state.adaptive.shiftMessage;
         elements.adaptiveNote.dataset.shift = state.adaptive.lastShift;
         elements.adaptiveNote.hidden = false;
+      } else {
+        clearAdaptiveNote();
       }
     }
 

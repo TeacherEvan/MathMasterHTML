@@ -175,10 +175,12 @@
   function calculateAnswerXp({ correct = false, streak = 0, tierIndex = 0, responseMs = 0 } = {}) {
     if (!correct) return 2;
     const safeTierIndex = Math.max(0, Math.min(4, Math.floor(Number(tierIndex) || 0)));
-    const safeStreak = Math.max(0, Math.min(10, Math.floor(Number(streak) || 0)));
+    const rawStreak = Math.max(0, Math.floor(Number(streak) || 0));
+    const safeStreak = Math.min(10, rawStreak);
     const safeMs = Number(responseMs);
     const speedBonus = Number.isFinite(safeMs) && safeMs > 0 && safeMs <= 3000 ? 4 : 0;
-    return 10 + safeTierIndex * 4 + safeStreak * 2 + speedBonus;
+    const baseXp = 10 + safeTierIndex * 4 + safeStreak * 2 + speedBonus;
+    return Math.round(baseXp * getComboInfo(rawStreak).multiplier);
   }
 
   function getRankInfo(totalXp = 0) {
@@ -232,7 +234,7 @@
     return { streak: count, multiplier: 1.0, level: "normal", label: "" };
   }
 
-  function scoreFactDifficulty(fact) {
+  function scoreFactDifficulty(fact, tier) {
     if (!fact || typeof fact.key !== "string") return 1;
     const match = /^(\d+)([+\-−×÷])(\d+)$/.exec(fact.key);
     if (!match) return 1;
@@ -240,10 +242,16 @@
     const op = match[2];
     const right = Number(match[3]);
     const answer = Number(fact.answer);
+    const effectiveTier = tier || fact.tier || "";
 
     if (op === "+" || op === "−" || op === "-") {
       if (answer < 0) return 2;
       const maxVal = Math.max(left, right, Math.abs(answer));
+      if (effectiveTier === "within-10") {
+        if (maxVal <= 4) return 0;
+        if (maxVal <= 7) return 1;
+        return 2;
+      }
       if (maxVal <= 6) return 0;
       if (maxVal <= 12) return 1;
       return 2;
@@ -318,7 +326,7 @@
 
     for (const band of bandOrder) {
       const freshInBand = deck.filter(
-        (fact) => scoreFactDifficulty(fact) === band && !recent.has(fact.key),
+        (fact) => scoreFactDifficulty(fact, adaptiveState?.tier) === band && !recent.has(fact.key),
       );
       if (freshInBand.length > 0) {
         return { ...freshInBand[Math.floor(rng() * freshInBand.length)] };

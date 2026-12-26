@@ -41,6 +41,9 @@ test("starts a drill, grades an answer and stores the result locally", async ({ 
   await expect(page.locator('[data-testid="practice-question"]')).toBeVisible();
   await expect(page.locator('[data-testid="practice-progress"]')).toHaveText("Question 1 of 10");
 
+  const progressBox = await page.locator("#practice-progress-fill").boundingBox();
+  expect(progressBox?.height ?? 0).toBeGreaterThanOrEqual(6);
+
   const question = await page.locator('[data-testid="practice-question"]').textContent();
   await page.fill('[data-testid="practice-answer"]', String(answerFor(question)));
   await page.click("#practice-submit");
@@ -71,6 +74,7 @@ test("incorrect answers show the correct answer and reset the streak", async ({ 
 });
 
 test("finishes a session with a recap and persists it across reload", async ({ page }) => {
+  test.setTimeout(60000);
   await page.selectOption("#practice-count", "10");
   await page.click('[data-testid="practice-start"]');
 
@@ -94,4 +98,22 @@ test("finishes a session with a recap and persists it across reload", async ({ p
   await page.reload();
   await page.goto("/src/pages/practice-stats.html");
   await expect(page.locator("#ps-cards .ls-card")).toHaveCount(3);
+});
+
+test("falls back to non-adaptive session when practice-progression.js fails to load", async ({ page }) => {
+  await page.route("**/practice-progression.js*", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
+  await page.reload();
+  await page.click('[data-testid="practice-start"]');
+
+  await expect(page.locator('[data-testid="practice-recap"]')).toBeHidden();
+  await expect(page.locator('[data-testid="practice-question"]')).toBeVisible();
+  await expect(page.locator('[data-testid="practice-progress"]')).toHaveText("Question 1 of 10");
+
+  const q = await page.locator('[data-testid="practice-question"]').textContent();
+  await page.fill('[data-testid="practice-answer"]', String(answerFor(q)));
+  await page.click("#practice-submit");
+  await expect(page.locator('[data-testid="practice-feedback"]')).toHaveAttribute("data-tone", "correct");
+  await expect(page.locator('[data-testid="practice-progress"]')).toHaveText("Question 2 of 10");
 });

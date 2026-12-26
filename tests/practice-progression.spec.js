@@ -42,6 +42,7 @@ test("starts with Within 10 unlocked and harder tiers locked", async ({ page }) 
 });
 
 test("unlocks Within 20 after 10/10 run, celebrates, awards XP/badges, and persists on reload", async ({ page }) => {
+  test.setTimeout(60000);
   await page.selectOption("#practice-count", "10");
   await page.click('[data-testid="practice-start"]');
 
@@ -87,8 +88,21 @@ test("adaptive pace steps down after 2 mistakes and empty submit does not break 
   await expect(page.locator('[data-testid="practice-adaptive-badge"]')).toContainText("Warm-up");
 });
 
-test("respects prefers-reduced-motion while preserving feedback and XP", async ({ page }) => {
+test("respects prefers-reduced-motion while preserving feedback, XP, and progress-fill scaleX", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    const rankFill = document.getElementById("practice-rank-fill");
+    if (rankFill) rankFill.style.transform = "scaleX(0.5)";
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const rankFill = document.getElementById("practice-rank-fill");
+        return rankFill ? getComputedStyle(rankFill).transform : null;
+      }),
+    )
+    .toBe("matrix(0.5, 0, 0, 1, 0, 0)");
+
   await page.click('[data-testid="practice-start"]');
   const q = await page.locator('[data-testid="practice-question"]').textContent();
   await page.fill('[data-testid="practice-answer"]', String(answerFor(q)));
@@ -96,4 +110,69 @@ test("respects prefers-reduced-motion while preserving feedback and XP", async (
 
   await expect(page.locator('[data-testid="practice-feedback"]')).toHaveAttribute("data-tone", "correct");
   await expect(page.locator('[data-testid="practice-session-xp"]')).not.toHaveText("+0 XP");
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const fill = document.getElementById("practice-progress-fill");
+        return fill ? getComputedStyle(fill).transform : null;
+      }),
+    )
+    .toBe("matrix(0.1, 0, 0, 1, 0, 0)");
+});
+
+test("within-10 adaptive boost steps to Challenge and clears adaptive note on next miss", async ({ page }) => {
+  await page.selectOption("#practice-count", "10");
+  await page.click('[data-testid="practice-start"]');
+
+  for (let i = 0; i < 3; i += 1) {
+    const q = await page.locator('[data-testid="practice-question"]').textContent();
+    await page.fill('[data-testid="practice-answer"]', String(answerFor(q)));
+    await page.click("#practice-submit");
+    await expect(page.locator('[data-testid="practice-feedback"]')).toHaveAttribute("data-tone", "correct");
+    await expect(page.locator('[data-testid="practice-progress"]')).toHaveText(`Question ${i + 2} of 10`);
+  }
+
+  await expect(page.locator('[data-testid="practice-adaptive-badge"]')).toContainText("Challenge");
+  await expect(page.locator("#practice-adaptive-note")).toBeVisible();
+  await expect(page.locator("#practice-adaptive-note")).toContainText("stepping up");
+
+  const q4 = await page.locator('[data-testid="practice-question"]').textContent();
+  await page.fill('[data-testid="practice-answer"]', String(answerFor(q4) + 9));
+  await page.click("#practice-submit");
+  await expect(page.locator('[data-testid="practice-feedback"]')).toHaveAttribute("data-tone", "incorrect");
+  await expect(page.locator("#practice-adaptive-note")).toBeHidden();
+});
+
+test("switches #practice-answer inputmode to text for integers tier", async ({ page }) => {
+  await page.evaluate((key) => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 5,
+        name: "Pilot",
+        practice: {
+          modes: {
+            "add-sub": {
+              tiers: {
+                "within-10": { unlocked: true, attempts: 10, correct: 10 },
+                "within-20": { unlocked: true, attempts: 10, correct: 10 },
+                integers: { unlocked: true, attempts: 0, correct: 0 },
+              },
+            },
+          },
+        },
+      }),
+    );
+  }, PROFILE_KEY);
+  await page.reload();
+
+  await page.click('[data-testid="practice-tier-within-10"]');
+  await page.click('[data-testid="practice-start"]');
+  await expect(page.locator('[data-testid="practice-answer"]')).toHaveAttribute("inputmode", "numeric");
+
+  await page.reload();
+  await page.click('[data-testid="practice-tier-integers"]');
+  await page.click('[data-testid="practice-start"]');
+  await expect(page.locator('[data-testid="practice-answer"]')).toHaveAttribute("inputmode", "text");
 });

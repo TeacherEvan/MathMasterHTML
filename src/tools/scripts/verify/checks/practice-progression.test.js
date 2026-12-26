@@ -45,12 +45,19 @@ test("tier unlocking keeps harder tiers locked until mastery threshold (80%, 8+ 
   assert.equal(passMulDiv.unlockedTier, "tables-12");
 });
 
-test("XP calculation awards effort XP on miss and streak/tier/speed bonuses on hit", () => {
+test("XP calculation awards effort XP on miss and applies combo multipliers, tier, and speed bonuses on hit", () => {
   assert.equal(prog.calculateAnswerXp({ correct: false, streak: 5, tierIndex: 2 }), 2);
   const baseHit = prog.calculateAnswerXp({ correct: true, streak: 0, tierIndex: 0, responseMs: 5000 });
+  const goodComboHit = prog.calculateAnswerXp({ correct: true, streak: 3, tierIndex: 0, responseMs: 5000 });
   const fastStreakHit = prog.calculateAnswerXp({ correct: true, streak: 5, tierIndex: 1, responseMs: 1800 });
+  const streak10Hit = prog.calculateAnswerXp({ correct: true, streak: 10, tierIndex: 0, responseMs: 5000 });
+  const streak12Hit = prog.calculateAnswerXp({ correct: true, streak: 12, tierIndex: 0, responseMs: 5000 });
   assert.equal(baseHit, 10);
-  assert.equal(fastStreakHit, 10 + 4 + 10 + 4);
+  assert.equal(goodComboHit, 20);
+  assert.equal(fastStreakHit, 42);
+  assert.equal(streak10Hit, 53);
+  assert.equal(streak12Hit, 60);
+  assert.ok(streak12Hit > streak10Hit);
 });
 
 test("rank progression advances across thresholds and caps cleanly at Grand Master", () => {
@@ -97,6 +104,35 @@ test("adaptive state steps up after 3 correct and down after 2 mistakes", () => 
   const deck = problems.buildDeck("add-sub", "within-20", problems.mulberry32(7));
   const picked = prog.pickNextAdaptiveProblem(deck, { band: 0 }, new Set(), problems.mulberry32(9));
   assert.ok(picked && typeof picked.prompt === "string");
+});
+
+test("tier-aware difficulty scoring populates all three bands across every tier including within-10", () => {
+  const combos = [
+    ["add-sub", "within-10"],
+    ["add-sub", "within-20"],
+    ["add-sub", "integers"],
+    ["mul-div", "tables-10"],
+    ["mul-div", "tables-12"],
+  ];
+  for (const [mode, tier] of combos) {
+    const deck = problems.buildDeck(mode, tier, problems.mulberry32(11));
+    const counts = [0, 0, 0];
+    for (const fact of deck) {
+      counts[prog.scoreFactDifficulty(fact, tier)] += 1;
+    }
+    assert.ok(counts[0] > 0, `${mode}/${tier} must have band-0 facts`);
+    assert.ok(counts[1] > 0, `${mode}/${tier} must have band-1 facts`);
+    assert.ok(counts[2] > 0, `${mode}/${tier} must have band-2 facts`);
+  }
+
+  const within10Deck = problems.buildDeck("add-sub", "within-10", problems.mulberry32(13));
+  const challengePick = prog.pickNextAdaptiveProblem(
+    within10Deck,
+    { mode: "add-sub", tier: "within-10", band: 2 },
+    new Set(),
+    problems.mulberry32(17),
+  );
+  assert.equal(prog.scoreFactDifficulty(challengePick, "within-10"), 2);
 });
 
 test("achievements unlock idempotently without duplicates", () => {

@@ -207,19 +207,18 @@
   animation: pulse 2s ease-in-out infinite;
 }
 
-/* Compositor-only transient feedback overlays (replaces body.style.background repaint) */
-body.feedback-glow::after,
-body.incorrect-flash::after {
-  content: "";
+/* Compositor-only transient feedback overlay (avoids body::after collision with themes) */
+#answer-feedback-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9998;
-  opacity: 1;
+  opacity: 0;
   transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.feedback-glow::after {
+body.feedback-glow #answer-feedback-overlay {
+  opacity: 1;
   background: radial-gradient(
     circle,
     rgba(0, 255, 160, var(--feedback-glow-alpha, 0.3)),
@@ -227,7 +226,8 @@ body.feedback-glow::after {
   );
 }
 
-body.incorrect-flash::after {
+body.incorrect-flash #answer-feedback-overlay {
+  opacity: 1;
   background: radial-gradient(
     circle,
     rgba(255, 68, 68, 0.28),
@@ -236,8 +236,7 @@ body.incorrect-flash::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.feedback-glow::after,
-  body.incorrect-flash::after {
+  #answer-feedback-overlay {
     transition: none !important;
   }
   .problem-text,

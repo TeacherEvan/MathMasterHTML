@@ -212,7 +212,40 @@ test("P1-5: every runtime page precaches in service-worker.js and matches BUILD_
         `src/pages/${page} service-worker-register.js ?v= must match BUILD_VERSION ${buildVersion}`,
       );
     }
+
+    const bvMatch = html.match(/src="\/src\/scripts\/build-version\.js(?:\?v=([^"]+))?"/);
+    if (bvMatch) {
+      assert.equal(
+        bvMatch[1],
+        buildVersion,
+        `src/pages/${page} build-version.js ?v= must match BUILD_VERSION ${buildVersion}`,
+      );
+    }
   }
+
+  const buildVersionSrc = readFileSync(resolve(REPO_ROOT, "src/scripts/build-version.js"), "utf8");
+  const buildVersionConst = buildVersionSrc.match(/const\s+BUILD_VERSION\s*=\s*["']([^"']+)["']/);
+  assert.equal(
+    buildVersionConst?.[1],
+    buildVersion,
+    `src/scripts/build-version.js BUILD_VERSION must match service-worker.js ${buildVersion}`,
+  );
+
+  const gameJsSrc = readFileSync(resolve(REPO_ROOT, "src/scripts/game.js"), "utf8");
+  const gameModConst = gameJsSrc.match(/const\s+GAME_MODULE_VERSION\s*=\s*["']([^"']+)["']/);
+  assert.equal(
+    gameModConst?.[1],
+    buildVersion,
+    `src/scripts/game.js GAME_MODULE_VERSION must match service-worker.js ${buildVersion}`,
+  );
+
+  const gameHtml = readFileSync(resolve(REPO_ROOT, "src/pages/game.html"), "utf8");
+  const gameEffectsMatch = gameHtml.match(/href="\/src\/styles\/css\/game-effects\.css(?:\?v=([^"]+))?"/);
+  assert.equal(
+    gameEffectsMatch?.[1],
+    buildVersion,
+    `src/pages/game.html game-effects.css ?v= must match service-worker.js ${buildVersion}`,
+  );
 });
 
 test("P2-3: ComboUI preserves translateX(-50%) on pulse and reset", () => {

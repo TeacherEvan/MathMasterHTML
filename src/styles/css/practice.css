@@ -188,6 +188,11 @@ body.practice-page .page-actions {
   overflow: hidden;
 }
 
+.progress-bar {
+  height: 100%;
+  width: 100%;
+}
+
 .progress-fill {
   height: 100%;
   width: 100%;

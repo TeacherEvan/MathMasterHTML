@@ -216,11 +216,15 @@ body.welcome-page .welcome-actions__row {
   .practice-card,
   .practice-select,
   .practice-answer,
-  .progress-fill,
   .scoreboard-name-save,
   .scoreboard-close-button {
     transition-duration: 0.01ms !important;
     transform: none !important;
+  }
+
+  /* Keep scaleX() progress encoding intact under reduced motion. */
+  .progress-fill {
+    transition-duration: 0.01ms !important;
   }
 
   .matrix-column {

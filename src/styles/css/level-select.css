@@ -264,14 +264,3 @@ body.user-reduced-motion .settings-dialog-close {
 	flex-shrink: 0;
 	min-height: 49px;
 }
-
-.console-progression-banner {
-	margin: 0.65rem 0 0;
-	padding: 0.6rem 0.8rem;
-	border: 1px solid oklch(0.865 0.135 88 / 0.45);
-	border-radius: 10px;
-	background: oklch(0.14 0.02 258 / 0.85);
-	color: var(--sw-gold, #ffe9ae);
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 0.78rem;
-}
