@@ -9,10 +9,19 @@ test.describe('Cosmic Console - URL override and settings toggle', () => {
   test('URL override ?cosmic=on enables cosmic-console', async ({ page }) => {
     await page.goto('/src/pages/index.html?cosmic=on');
     await expect(page.locator('body')).toHaveClass(/cosmic-console/);
-    const signalColor = await page.evaluate(() => 
-      getComputedStyle(document.body).getPropertyValue('--cosmic-signal')
+    const signalColor = await page.evaluate(() =>
+      getComputedStyle(document.body).getPropertyValue("--cosmic-signal")
     );
-    expect(signalColor.trim().toLowerCase()).toBe('#5be3c9');
+    // The Star Wars skin layer owns the token value; assert against its source
+    // instead of a hardcoded hex that drifts on every theme pass.
+    const tokenSource = await page.evaluate(async () => {
+      const response = await fetch("/src/styles/css/star-wars.theme.tokens.css");
+      return response.text();
+    });
+    const tokenMatch = /--cosmic-signal:\s*([^;]+);/.exec(tokenSource);
+    expect(tokenMatch).not.toBeNull();
+    const normalise = (value) => value.trim().replace(/\s+/g, " ").toLowerCase();
+    expect(normalise(signalColor)).toBe(normalise(tokenMatch[1]));
   });
 
   test('URL override ?cosmic=off disables cosmic-console', async ({ page }) => {
