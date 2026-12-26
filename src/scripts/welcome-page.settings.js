@@ -194,7 +194,7 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
     }
   }
 
-  function openSettings({ shell, dialog, openButton, idPrefix }) {
+  function openSettings({ shell, dialog, openButtons, idPrefix }) {
     if (!shell || !dialog) {
       return;
     }
@@ -204,16 +204,14 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
     shell.hidden = false;
     shell.removeAttribute("hidden");
     document.body.classList.add("settings-open");
-    if (openButton) {
-      openButton.setAttribute("aria-expanded", "true");
-    }
+    (openButtons || []).forEach((btn) => btn.setAttribute("aria-expanded", "true"));
     populateForm(readSettings(), shell, idPrefix);
     requestAnimationFrame(() => {
       dialog.focus();
     });
   }
 
-  function closeSettings({ shell, openButton }) {
+  function closeSettings({ shell, openButton, openButtons }) {
     if (!shell) {
       return;
     }
@@ -223,9 +221,7 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
     shell.hidden = true;
     shell.setAttribute("hidden", "");
     document.body.classList.remove("settings-open");
-    if (openButton) {
-      openButton.setAttribute("aria-expanded", "false");
-    }
+    (openButtons || []).forEach((btn) => btn.setAttribute("aria-expanded", "false"));
     const lastFocused = window.__mmLastSettingsFocus || null;
     if (lastFocused instanceof HTMLElement) {
       lastFocused.focus();
@@ -259,8 +255,10 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
     }
     shell.dataset.settingsMounted = "true";
 
-    const openButton =
-      openButtonSelector ? document.querySelector(openButtonSelector) : null;
+    const openButtons = openButtonSelector
+      ? Array.from(document.querySelectorAll(openButtonSelector))
+      : [];
+    const openButton = openButtons[0] || null;
     const closeButton = shell.querySelector(closeButtonSelector);
     const backdrop = shell.querySelector(backdropSelector);
 
@@ -286,10 +284,10 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
             ? document.activeElement
             : null;
         window.__mmLastSettingsFocus = lastFocused;
-        openSettings({ shell, dialog, openButton, idPrefix });
+        openSettings({ shell, dialog, openButtons, idPrefix });
       },
       close() {
-        closeSettings({ shell, openButton });
+        closeSettings({ shell, openButton, openButtons });
       },
       is_open() {
         return shell.hidden === false;
@@ -306,7 +304,9 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
       },
     };
 
-    listen(openButton, "click", () => api.open());
+    openButtons.forEach((btn) => {
+      listen(btn, "click", () => api.open());
+    });
     listen(closeButton, "click", () => api.close());
     listen(backdrop, "click", () => api.close());
     listen(document, "keydown", (event) => {
