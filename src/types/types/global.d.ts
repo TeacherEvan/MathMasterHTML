@@ -83,8 +83,11 @@ declare global {
     ArithmeticEngine?: any;
     ArithmeticPage?: any;
     PracticeProblems?: any;
+    PracticeProgression?: any;
     PracticePage?: any;
     PracticeStatsPage?: any;
+    AlgebraProgression?: any;
+    CyberpunkInteractionAudio?: any;
   }
 
   interface ScreenOrientation {

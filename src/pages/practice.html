@@ -49,6 +49,16 @@
             </div>
 
             <section class="practice-card practice-setup" id="practice-setup" aria-label="Drill setup">
+                <div class="practice-rank-bar" id="practice-rank-bar" data-testid="practice-rank-bar" aria-live="polite">
+                    <div class="practice-rank-meta">
+                        <span class="practice-rank-badge" id="practice-rank-title">Lv. 1 · Initiate</span>
+                        <span class="practice-rank-xp" id="practice-rank-xp">0 XP · 0 badges</span>
+                    </div>
+                    <div class="progress-container practice-rank-track" aria-hidden="true">
+                        <div class="progress-fill" id="practice-rank-fill"></div>
+                    </div>
+                </div>
+
                 <h2 class="practice-card-title">Set up your drill</h2>
 
                 <div class="practice-field">
@@ -65,6 +75,12 @@
                             <span class="route-switcher-copy">Multiply / Divide</span>
                         </button>
                     </div>
+                </div>
+
+                <div class="practice-field practice-tier-field">
+                    <span class="practice-field-label" id="practice-ladder-label">Tier ladder</span>
+                    <div class="practice-tier-ladder" id="practice-tier-ladder" data-testid="practice-tier-ladder"
+                        role="group" aria-labelledby="practice-ladder-label"></div>
                 </div>
 
                 <div class="practice-field-row">
@@ -91,6 +107,11 @@
                     <span id="practice-progress-label" data-testid="practice-progress">Question 1 of 10</span>
                     <span id="practice-score-label">0 correct</span>
                 </div>
+                <div class="practice-hud-strip" aria-label="Live drill telemetry">
+                    <span class="practice-pill practice-pill--combo" id="practice-combo" data-testid="practice-combo">Streak 0</span>
+                    <span class="practice-pill practice-pill--pace" id="practice-adaptive-badge" data-testid="practice-adaptive-badge">Pace: Core</span>
+                    <span class="practice-pill practice-pill--xp" id="practice-session-xp" data-testid="practice-session-xp">+0 XP</span>
+                </div>
                 <div class="progress-container" aria-hidden="true">
                     <div class="progress-bar"><div class="progress-fill" id="practice-progress-fill"></div></div>
                 </div>
@@ -109,19 +130,34 @@
                 </form>
                 <p class="practice-feedback" id="practice-feedback" data-testid="practice-feedback" role="status"
                     aria-live="polite"></p>
+                <p class="practice-adaptive-note" id="practice-adaptive-note" role="status" aria-live="polite" hidden></p>
             </section>
 
             <section class="practice-card practice-recap" id="practice-recap" aria-label="Drill results"
                 data-testid="practice-recap" hidden>
                 <p class="page-kicker">Drill complete</p>
-                <h2>Nice work.</h2>
+                <h2 id="practice-recap-title">Nice work.</h2>
+                <div class="practice-unlock-banner" id="practice-unlock-celebration"
+                    data-testid="practice-unlock-celebration" hidden>
+                    <p class="practice-unlock-title" id="practice-unlock-title">New tier unlocked!</p>
+                    <p class="practice-unlock-copy" id="practice-unlock-copy"></p>
+                    <button class="btn btn--primary" id="practice-try-next-tier"
+                        data-testid="practice-try-next-tier" type="button" hidden>Try next tier →</button>
+                </div>
                 <dl class="practice-recap-grid" id="practice-recap-grid"></dl>
+                <div class="practice-next-goal" id="practice-next-goal" data-testid="practice-next-goal">
+                    <p class="practice-next-goal-label">Next goal</p>
+                    <p class="practice-next-goal-headline" id="practice-next-goal-headline"></p>
+                    <p class="practice-next-goal-detail" id="practice-next-goal-detail"></p>
+                </div>
                 <div class="practice-recap-actions">
                     <button class="btn btn--primary" id="practice-retry" type="button">Run another</button>
+                    <button class="btn btn--secondary" id="practice-change-setup" type="button">Change drill</button>
                     <a class="btn btn--secondary" href="/src/pages/practice-stats.html">View practice stats</a>
                 </div>
             </section>
         </div>
+        <div class="practice-toast-region" id="practice-toast-region" aria-live="polite" aria-atomic="false"></div>
     </main>
 
     <footer class="page-actions" role="contentinfo">
@@ -131,9 +167,17 @@
     </footer>
 
     <script src="/src/scripts/utils-sanitizer.js" defer></script>
+    <script src="/src/scripts/user-settings.helpers.js" defer></script>
+    <script src="/src/scripts/user-settings.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.state.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.ui.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.gameplay.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.bootstrap.js" defer></script>
     <script src="/src/scripts/player-storage.helpers.js" defer></script>
     <script src="/src/scripts/player-storage.js" defer></script>
     <script src="/src/scripts/practice/practice-problems.js" defer></script>
+    <script src="/src/scripts/practice/practice-progression.js" defer></script>
     <script src="/src/scripts/practice/practice-page.js" defer></script>
     <script src="/src/scripts/service-worker-register.js?v=20261226-revamp-1" defer></script>
 </body>

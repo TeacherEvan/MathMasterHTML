@@ -163,6 +163,22 @@
         }
       }
 
+      const progressContainer = card?.querySelector(".progress-container");
+      if (progressContainer && window.AlgebraProgression?.getRouteProgression) {
+        const progression = window.AlgebraProgression.getRouteProgression(
+          levelName,
+          getPlayerProfile(),
+        );
+        let cueEl = progressContainer.querySelector(".level-progression-cue");
+        if (!cueEl) {
+          cueEl = document.createElement("p");
+          cueEl.className = "level-progression-cue";
+          cueEl.setAttribute("data-testid", "algebra-progression-cue");
+          progressContainer.appendChild(cueEl);
+        }
+        cueEl.textContent = `${progression.statusText} · ${progression.cueText}`;
+      }
+
       bar.style.transition = prefersReducedMotion()
         ? "none"
         : "transform 900ms cubic-bezier(0.16, 1, 0.3, 1)";

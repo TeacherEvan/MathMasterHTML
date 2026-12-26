@@ -17,6 +17,7 @@
   function cacheElements() {
     Object.assign(elements, {
       cards: byId("ps-cards"),
+      progression: byId("ps-progression"),
       tabs: Array.from(document.querySelectorAll("#ps-tabs .ls-tab")),
       factsBody: byId("ps-facts")?.querySelector("tbody"),
       factsEmpty: byId("ps-facts-empty"),
@@ -127,10 +128,44 @@
     elements.sessionsEmpty.hidden = sessions.length > 0;
   }
 
+  function renderProgression(summary) {
+    if (!elements.progression) return;
+    const prog = window.PracticeProgression;
+    elements.progression.replaceChildren();
+    if (!prog) return;
+
+    const xp = Number(summary.xp) || 0;
+    const rankInfo = prog.getRankInfo(xp);
+    const owned = new Set(Array.isArray(summary.achievements) ? summary.achievements : []);
+
+    const heading = document.createElement("h2");
+    heading.textContent = `Rank · Lv. ${rankInfo.level} ${rankInfo.rank}`;
+    const xpHint = document.createElement("span");
+    xpHint.className = "ps-panel-hint";
+    xpHint.textContent = rankInfo.isMaxRank
+      ? `${rankInfo.xp} XP (max rank)`
+      : `${rankInfo.xp} XP · ${rankInfo.xpToNextRank} to next level`;
+    heading.appendChild(xpHint);
+    elements.progression.appendChild(heading);
+
+    const badgeList = document.createElement("div");
+    badgeList.className = "ps-badges";
+    prog.PRACTICE_ACHIEVEMENTS.forEach((ach) => {
+      const chip = document.createElement("span");
+      const earned = owned.has(ach.id);
+      chip.className = `ps-badge${earned ? " is-earned" : ""}`;
+      chip.textContent = `${earned ? ach.icon : "🔒"} ${ach.name}`;
+      chip.title = ach.description;
+      badgeList.appendChild(chip);
+    });
+    elements.progression.appendChild(badgeList);
+  }
+
   function render() {
     if (!window.PlayerStorage?.getPracticeSummary) return;
     const summary = window.PlayerStorage.getPracticeSummary();
     renderCards(summary);
+    renderProgression(summary);
     renderFacts(window.PlayerStorage.getPracticeStats(activeMode));
     renderSessions(summary.sessions);
     elements.tabs.forEach((tab) => {

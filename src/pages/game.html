@@ -225,6 +225,10 @@
 
             <footer class="console-selection-footer">
                 <p id="console-selection-status" class="console-selection-status">Choose a symbol to unlock the slot grid.</p>
+                <div class="console-progression-banner" id="console-progression-banner" data-testid="game-progression-cue" hidden>
+                    <span id="console-progression-text"></span>
+                    <a id="console-next-route-link" data-testid="game-next-route-link" href="/src/pages/level-select.html" hidden>Next route →</a>
+                </div>
                 <button id="skip-button" class="console-selection-autofill" type="button">Auto-fill for me</button>
             </footer>
         </section>
@@ -371,6 +375,7 @@
     <!-- Timer + scoring + persistence -->
     <script defer src="/src/scripts/player-storage.helpers.js"></script>
     <script defer src="/src/scripts/player-storage.js"></script>
+    <script defer src="/src/scripts/algebra-progression.js"></script>
     <script defer src="/src/scripts/daily-challenge.js"></script>
     <script defer src="/src/scripts/haptic-feedback.js"></script>
     <script defer src="/src/scripts/screen-shake.js"></script>

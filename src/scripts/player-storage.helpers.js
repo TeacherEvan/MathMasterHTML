@@ -5,6 +5,11 @@ console.log("💾 PlayerStorage helpers loading...");
   const PROFILE_VERSION = 5;
   const LEVEL_KEYS = ["beginner", "warrior", "master"];
   const PRACTICE_MODES = ["add-sub", "mul-div"];
+  const PRACTICE_TIERS_BY_MODE = {
+    "add-sub": ["within-10", "within-20", "integers"],
+    "mul-div": ["tables-10", "tables-12"],
+  };
+  const MAX_PRACTICE_ACHIEVEMENTS = 32;
   const RECENT_HISTORY_LIMIT = 25;
   const MAX_PLAYER_NAME_LENGTH = 18;
   const MAX_PRACTICE_FACTS_PER_MODE = 650;
@@ -25,7 +30,26 @@ console.log("💾 PlayerStorage helpers loading...");
     return { attempts: 0, correct: 0, lastSeen: null, avgMs: 0 };
   }
 
-  function createEmptyPracticeModeStats() {
+  function createEmptyTierStats(unlocked = false) {
+    return {
+      attempts: 0,
+      correct: 0,
+      bestSessionAccuracy: 0,
+      bestSessionQuestions: 0,
+      unlocked: Boolean(unlocked),
+    };
+  }
+
+  function createDefaultTiersForMode(mode) {
+    const tierIds = PRACTICE_TIERS_BY_MODE[mode] || [];
+    const tiers = {};
+    tierIds.forEach((tierId, index) => {
+      tiers[tierId] = createEmptyTierStats(index === 0);
+    });
+    return tiers;
+  }
+
+  function createEmptyPracticeModeStats(mode = "add-sub") {
     return {
       attempts: 0,
       correct: 0,
@@ -33,14 +57,17 @@ console.log("💾 PlayerStorage helpers loading...");
       bestStreak: 0,
       lastPlayed: null,
       facts: {},
+      tiers: createDefaultTiersForMode(mode),
     };
   }
 
   function createDefaultPracticeStats() {
     return {
+      xp: 0,
+      achievements: [],
       modes: {
-        "add-sub": createEmptyPracticeModeStats(),
-        "mul-div": createEmptyPracticeModeStats(),
+        "add-sub": createEmptyPracticeModeStats("add-sub"),
+        "mul-div": createEmptyPracticeModeStats("mul-div"),
       },
       sessions: [],
     };
@@ -106,7 +133,18 @@ console.log("💾 PlayerStorage helpers loading...");
     };
   }
 
-  function normalizePracticeModeStats(value) {
+  function normalizeTierStats(value, unlockedByDefault = false) {
+    const source = value && typeof value === "object" ? value : {};
+    return {
+      attempts: normalizeCount(source.attempts),
+      correct: Math.min(normalizeCount(source.correct), normalizeCount(source.attempts)),
+      bestSessionAccuracy: Math.min(100, normalizeCount(source.bestSessionAccuracy)),
+      bestSessionQuestions: normalizeCount(source.bestSessionQuestions),
+      unlocked: unlockedByDefault ? true : Boolean(source.unlocked),
+    };
+  }
+
+  function normalizePracticeModeStats(value, mode = "add-sub") {
     const source = value && typeof value === "object" ? value : {};
     const rawFacts = source.facts && typeof source.facts === "object" ? source.facts : {};
     const facts = {};
@@ -123,14 +161,22 @@ console.log("💾 PlayerStorage helpers loading...");
         facts[item.factKey] = item.entry;
       });
 
+    const rawTiers = source.tiers && typeof source.tiers === "object" ? source.tiers : {};
+    const tierIds = PRACTICE_TIERS_BY_MODE[mode] || [];
+    const tiers = {};
+    tierIds.forEach((tierId, index) => {
+      tiers[tierId] = normalizeTierStats(rawTiers[tierId], index === 0);
+    });
+
     return {
-      ...createEmptyPracticeModeStats(),
+      ...createEmptyPracticeModeStats(mode),
       attempts: normalizeCount(source.attempts),
       correct: normalizeCount(source.correct),
       currentStreak: normalizeCount(source.currentStreak),
       bestStreak: normalizeCount(source.bestStreak),
       lastPlayed: normalizeTimestamp(source.lastPlayed),
       facts,
+      tiers,
     };
   }
 
@@ -144,12 +190,29 @@ console.log("💾 PlayerStorage helpers loading...");
 
     return {
       mode: source.mode,
+      tier: typeof source.tier === "string" ? source.tier.slice(0, 24) : null,
       questions,
       correct: Math.min(normalizeCount(source.correct), questions),
+      xpEarned: normalizeCount(source.xpEarned),
       durationMs: normalizeDuration(source.durationMs),
       startedAt,
       endedAt,
     };
+  }
+
+  function normalizeAchievements(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const raw of list) {
+      if (typeof raw !== "string") continue;
+      const id = raw.trim().slice(0, 40);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+      if (out.length >= MAX_PRACTICE_ACHIEVEMENTS) break;
+    }
+    return out;
   }
 
   function normalizePracticeStats(value) {
@@ -157,7 +220,7 @@ console.log("💾 PlayerStorage helpers loading...");
     const rawModes = source.modes && typeof source.modes === "object" ? source.modes : {};
     const modes = {};
     PRACTICE_MODES.forEach((mode) => {
-      modes[mode] = normalizePracticeModeStats(rawModes[mode]);
+      modes[mode] = normalizePracticeModeStats(rawModes[mode], mode);
     });
 
     const sessions = Array.isArray(source.sessions)
@@ -168,7 +231,12 @@ console.log("💾 PlayerStorage helpers loading...");
           .slice(0, MAX_PRACTICE_SESSIONS)
       : [];
 
-    return { modes, sessions };
+    return {
+      xp: normalizeCount(source.xp),
+      achievements: normalizeAchievements(source.achievements),
+      modes,
+      sessions,
+    };
   }
 
   function buildPracticeSummary(practice) {
@@ -179,6 +247,12 @@ console.log("💾 PlayerStorage helpers loading...");
 
     PRACTICE_MODES.forEach((mode) => {
       const modeStats = stats.modes[mode];
+      const tiers = {};
+      const unlockedTiers = [];
+      Object.entries(modeStats.tiers || {}).forEach(([tierId, tierEntry]) => {
+        tiers[tierId] = { ...tierEntry };
+        if (tierEntry.unlocked) unlockedTiers.push(tierId);
+      });
       modes[mode] = {
         attempts: modeStats.attempts,
         correct: modeStats.correct,
@@ -189,12 +263,16 @@ console.log("💾 PlayerStorage helpers loading...");
         currentStreak: modeStats.currentStreak,
         lastPlayed: modeStats.lastPlayed,
         factCount: Object.keys(modeStats.facts).length,
+        tiers,
+        unlockedTiers,
       };
       totalAttempts += modeStats.attempts;
       totalCorrect += modeStats.correct;
     });
 
     return {
+      xp: stats.xp,
+      achievements: stats.achievements.slice(),
       modes,
       overall: {
         attempts: totalAttempts,
@@ -203,6 +281,7 @@ console.log("💾 PlayerStorage helpers loading...");
           ? Math.round((totalCorrect / totalAttempts) * 100)
           : 0,
         sessions: stats.sessions.length,
+        xp: stats.xp,
       },
       sessions: stats.sessions,
     };
@@ -361,8 +440,10 @@ console.log("💾 PlayerStorage helpers loading...");
     MAX_PRACTICE_FACTS_PER_MODE,
     MAX_PRACTICE_SESSIONS,
     PRACTICE_MODES,
+    PRACTICE_TIERS_BY_MODE,
     createEmptyLevelStats,
     createEmptyFactStats,
+    createEmptyTierStats,
     createEmptyPracticeModeStats,
     createDefaultPracticeStats,
     createDefaultProfile,

@@ -31,6 +31,7 @@
         "src/scripts/worm-evasion.js",
         "src/scripts/arithmetic-engine.js",
         "src/scripts/arithmetic-page.js",
+        "src/scripts/algebra-progression.js",
         "src/scripts/practice/**/*.js",
         "src/scripts/life-stats/**/*.js",
         "src/types/types/global.d.ts"

@@ -149,3 +149,44 @@ test("all 590 distinct add-sub facts survive normalization without silent evicti
   const summary = storage.getPracticeSummary();
   assert.equal(summary.modes["add-sub"].factCount, 590);
 });
+
+test("v5 practice XP, achievements, and unlocked tiers persist and reset independently of game scores", () => {
+  const { storage } = loadRuntime({
+    version: 5,
+    levels: { beginner: { problemsCompleted: 3, totalScore: 1500 } },
+  });
+  storage.recordPracticeAnswer({
+    mode: "add-sub",
+    tier: "within-10",
+    fact: "3+4",
+    correct: true,
+    responseMs: 900,
+    xpEarned: 18,
+  });
+  storage.recordPracticeSession({
+    mode: "add-sub",
+    tier: "within-10",
+    questions: 10,
+    correct: 9,
+    xpEarned: 18,
+    durationMs: 12000,
+    startedAt: 1700000000000,
+    endedAt: 1700000012000,
+    unlockedTier: "within-20",
+    newAchievements: ["first_drill", "tier_unlocker"],
+  });
+
+  const summary = storage.getPracticeSummary();
+  assert.equal(summary.xp, 18);
+  assert.equal(summary.achievements.includes("first_drill"), true);
+  assert.equal(summary.achievements.includes("tier_unlocker"), true);
+  assert.equal(summary.modes["add-sub"].tiers["within-20"].unlocked, true);
+  assert.equal(summary.modes["add-sub"].tiers.integers.unlocked, false);
+
+  storage.resetPracticeStats();
+  const cleared = storage.getPracticeSummary();
+  assert.equal(cleared.xp, 0);
+  assert.equal(cleared.achievements.length, 0);
+  assert.equal(cleared.modes["add-sub"].tiers["within-20"].unlocked, false);
+  assert.equal(storage.getProfile().levels.beginner.totalScore, 1500);
+});
