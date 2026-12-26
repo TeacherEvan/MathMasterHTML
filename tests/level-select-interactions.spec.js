@@ -306,9 +306,7 @@ test.describe("Level select interactions", () => {
     await page.goto(LEVEL_SELECT_URL, { waitUntil: "domcontentloaded" });
     await waitForCardsToSettle(page);
 
-    const backButton = page.getByRole("button", {
-      name: "Back",
-    });
+    const backButton = page.locator("#back-button-top");
     await backButton.focus();
     await expect(backButton).toBeFocused();
     await backButton.press("Enter");
@@ -343,9 +341,7 @@ test.describe("Level select interactions", () => {
       await page.goto(LEVEL_SELECT_URL, { waitUntil: "domcontentloaded" });
       await waitForCardsToSettle(page);
 
-      const backButton = page.getByRole("button", {
-        name: "Back",
-      });
+      const backButton = page.locator("#back-button-top");
       await backButton.focus();
 
       await backButton.press(key);

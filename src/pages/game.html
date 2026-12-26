@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/src/styles/css/worm-base.css">
     <link rel="stylesheet" href="/src/styles/css/worm-effects.css">
     <link rel="stylesheet" href="/src/styles/css/score-timer.css">
-    <link rel="stylesheet" href="/src/styles/css/game-effects.css?v=20260422-local-freshness-evan-audio-1">
+    <link rel="stylesheet" href="/src/styles/css/game-effects.css?v=20261226-revamp-1">
     <link rel="stylesheet" href="/src/styles/css/lock-progression.moment.css">
     <link rel="stylesheet" href="/src/styles/css/lock-responsive.css?v=20260420-rotation-cache-bust-1">
     <link rel="stylesheet" href="/src/styles/css/modern-ux-enhancements.css">
@@ -57,6 +57,7 @@
         <div id="startup-preload-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         </div>
     </div>
+    <div id="answer-feedback-overlay" aria-hidden="true"></div>
 
     <!-- How to Play Modal -->
     <div id="how-to-play-modal" class="how-to-play-overlay" style="display: none;" aria-hidden="true">
@@ -225,6 +226,10 @@
 
             <footer class="console-selection-footer">
                 <p id="console-selection-status" class="console-selection-status">Choose a symbol to unlock the slot grid.</p>
+                <div class="console-progression-banner" id="console-progression-banner" data-testid="game-progression-cue" hidden>
+                    <span id="console-progression-text"></span>
+                    <a id="console-next-route-link" data-testid="game-next-route-link" href="/src/pages/level-select.html" hidden>Next route →</a>
+                </div>
                 <button id="skip-button" class="console-selection-autofill" type="button">Auto-fill for me</button>
             </footer>
         </section>
@@ -371,6 +376,7 @@
     <!-- Timer + scoring + persistence -->
     <script defer src="/src/scripts/player-storage.helpers.js"></script>
     <script defer src="/src/scripts/player-storage.js"></script>
+    <script defer src="/src/scripts/algebra-progression.js"></script>
     <script defer src="/src/scripts/daily-challenge.js"></script>
     <script defer src="/src/scripts/haptic-feedback.js"></script>
     <script defer src="/src/scripts/screen-shake.js"></script>
@@ -400,9 +406,9 @@
     <script src="/src/scripts/game-background-warmup.js" defer></script>
 
     <!-- Service Worker Registration + Install Prompt -->
-    <script defer src="/src/scripts/build-version.js?v=20260503-mobile-touch-accuracy-1"></script>
+    <script defer src="/src/scripts/build-version.js?v=20261226-revamp-1"></script>
     <script defer src="/src/scripts/install-prompt.js"></script>
-    <script defer src="/src/scripts/service-worker-register.js?v=20261128-signature-visual-pass-1"></script>
+    <script defer src="/src/scripts/service-worker-register.js?v=20261226-revamp-1"></script>
 
 </body>
 

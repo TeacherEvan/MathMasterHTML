@@ -1,0 +1,143 @@
+/* practice-stats.css — local practice dashboard (presentation only). */
+
+.practice-stats-page .ls-page {
+  max-width: 1080px;
+}
+
+.practice-stats-kicker {
+  margin: 0 0 4px;
+  color: var(--sw-gold, #ffe9ae);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.practice-stats-note {
+  margin: 6px 0 0;
+  color: var(--ls-muted, #a7bcc8);
+  font-size: 0.86rem;
+}
+
+.ps-panel {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid var(--sg-line, rgba(140, 210, 255, 0.28));
+  border-radius: 16px;
+  background: oklch(0.105 0.016 262 / 0.7);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05);
+}
+
+.ps-panel h2 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--sg-line, rgba(140, 210, 255, 0.28));
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ps-panel-hint {
+  margin-left: 0.5rem;
+  color: var(--ls-muted, #a7bcc8);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.ps-table-wrap {
+  overflow-x: auto;
+}
+
+.ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-table th,
+.ps-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid oklch(1 0 0 / 0.07);
+  text-align: left;
+}
+
+.ps-table th {
+  color: var(--ls-muted, #a7bcc8);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ps-table td.ps-weak {
+  color: #ff9d9d;
+}
+
+.ps-empty {
+  margin: 0.75rem 0 0;
+  color: var(--ls-muted, #a7bcc8);
+  text-align: center;
+}
+
+.ps-sessions {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid oklch(1 0 0 / 0.08);
+  border-radius: 12px;
+  background: oklch(0.09 0.014 264 / 0.7);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+}
+
+.ps-session-score {
+  color: #8dffc2;
+  font-weight: 600;
+}
+
+.ps-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ps-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px dashed oklch(1 0 0 / 0.18);
+  border-radius: 999px;
+  background: oklch(0.09 0.014 264 / 0.65);
+  color: var(--ls-muted, #a7bcc8);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+}
+
+.ps-badge.is-earned {
+  border-style: solid;
+  border-color: oklch(0.865 0.135 88 / 0.6);
+  color: var(--sw-gold, #ffe9ae);
+  background: oklch(0.865 0.135 88 / 0.1);
+}
+
+@media (max-width: 640px) {
+  .practice-stats-page .ls-actions {
+    width: 100%;
+  }
+}

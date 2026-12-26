@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Practice addition, subtraction, multiplication and division. All progress is saved locally on this device — no sign-in.">
+    <meta name="theme-color" content="#070b14">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self';">
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/src/assets/images/icon-192.png">
+    <title>Math Master — Arithmetic Practice</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&display=swap">
+
+    <link rel="stylesheet" href="/src/styles/css/shell.dvh.css">
+    <link rel="stylesheet" href="/src/styles/css/buttons.tiers.css">
+    <link rel="stylesheet" href="/src/styles/css/service-worker-register.css">
+    <link rel="stylesheet" href="/src/styles/css/practice.css">
+    <link rel="stylesheet" href="/src/styles/css/star-wars.theme.tokens.css">
+    <link rel="stylesheet" href="/src/styles/css/star-wars.theme.surfaces.css">
+    <link rel="stylesheet" href="/src/styles/css/star-wars.theme.controls.css">
+    <link rel="stylesheet" href="/src/styles/css/star-wars.theme.motion.css">
+    <link rel="stylesheet" href="/src/styles/css/star-wars.theme.signature.css">
+</head>
+
+<body class="page-shell page-shell--with-actions practice-page">
+    <header class="page-topbar" role="banner">
+        <a class="btn btn--tertiary" id="practice-back" href="/src/pages/level-select.html">← Back</a>
+        <span class="page-topbar__brand">
+            <span class="page-topbar__brand-mark" aria-hidden="true">M</span>
+            Math Master
+        </span>
+        <a class="btn btn--secondary" href="/src/pages/practice-stats.html">Practice stats</a>
+    </header>
+
+    <main class="page-content" role="main">
+        <div class="practice-shell">
+            <div class="practice-header">
+                <p class="page-kicker">Local training drill</p>
+                <h1>Arithmetic practice</h1>
+                <p class="practice-subtitle">Pick your operations. Work the facts. Everything stays on this device.</p>
+            </div>
+
+            <section class="practice-card practice-setup" id="practice-setup" aria-label="Drill setup">
+                <div class="practice-rank-bar" id="practice-rank-bar" data-testid="practice-rank-bar" aria-live="polite">
+                    <div class="practice-rank-meta">
+                        <span class="practice-rank-badge" id="practice-rank-title">Lv. 1 · Initiate</span>
+                        <span class="practice-rank-xp" id="practice-rank-xp">0 XP · 0 badges</span>
+                    </div>
+                    <div class="progress-container practice-rank-track" aria-hidden="true">
+                        <div class="progress-fill" id="practice-rank-fill"></div>
+                    </div>
+                </div>
+
+                <h2 class="practice-card-title">Set up your drill</h2>
+
+                <div class="practice-field">
+                    <span class="practice-field-label" id="practice-mode-label">Operations</span>
+                    <div class="practice-mode-switch" role="group" aria-labelledby="practice-mode-label">
+                        <button class="route-switcher-button is-active" type="button" data-mode="add-sub"
+                            aria-pressed="true" id="practice-mode-add-sub">
+                            <span class="route-switcher-index">01</span>
+                            <span class="route-switcher-copy">Add / Subtract</span>
+                        </button>
+                        <button class="route-switcher-button" type="button" data-mode="mul-div" aria-pressed="false"
+                            id="practice-mode-mul-div">
+                            <span class="route-switcher-index">02</span>
+                            <span class="route-switcher-copy">Multiply / Divide</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="practice-field practice-tier-field">
+                    <span class="practice-field-label" id="practice-ladder-label">Tier ladder</span>
+                    <div class="practice-tier-ladder" id="practice-tier-ladder" data-testid="practice-tier-ladder"
+                        role="group" aria-labelledby="practice-ladder-label"></div>
+                </div>
+
+                <div class="practice-field-row">
+                    <label class="practice-field" for="practice-tier">
+                        <span class="practice-field-label">Difficulty</span>
+                        <select id="practice-tier" class="practice-select"></select>
+                    </label>
+                    <label class="practice-field" for="practice-count">
+                        <span class="practice-field-label">Questions</span>
+                        <select id="practice-count" class="practice-select">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button class="btn btn--primary practice-start" id="practice-start" type="button"
+                    data-testid="practice-start">Start drill</button>
+            </section>
+
+            <section class="practice-card practice-drill" id="practice-drill" aria-label="Drill" hidden>
+                <div class="practice-progress-meta">
+                    <span id="practice-progress-label" data-testid="practice-progress">Question 1 of 10</span>
+                    <span id="practice-score-label">0 correct</span>
+                </div>
+                <div class="practice-hud-strip" aria-label="Live drill telemetry">
+                    <span class="practice-pill practice-pill--combo" id="practice-combo" data-testid="practice-combo">Streak 0</span>
+                    <span class="practice-pill practice-pill--pace" id="practice-adaptive-badge" data-testid="practice-adaptive-badge">Pace: Core</span>
+                    <span class="practice-pill practice-pill--xp" id="practice-session-xp" data-testid="practice-session-xp">+0 XP</span>
+                </div>
+                <div class="progress-container" aria-hidden="true">
+                    <div class="progress-bar"><div class="progress-fill" id="practice-progress-fill"></div></div>
+                </div>
+
+                <p class="practice-question" id="practice-question" data-testid="practice-question"
+                    aria-live="polite">7 + 5 = ?</p>
+
+                <form class="practice-answer-form" id="practice-answer-form">
+                    <label class="practice-field-label" for="practice-answer">Your answer</label>
+                    <div class="practice-answer-row">
+                        <input class="practice-answer" id="practice-answer" data-testid="practice-answer" type="text"
+                            inputmode="numeric" autocomplete="off" aria-describedby="practice-feedback"
+                            placeholder="Answer">
+                        <button class="btn btn--primary" id="practice-submit" type="submit">Check</button>
+                    </div>
+                </form>
+                <p class="practice-feedback" id="practice-feedback" data-testid="practice-feedback" role="status"
+                    aria-live="polite"></p>
+                <p class="practice-adaptive-note" id="practice-adaptive-note" role="status" aria-live="polite" hidden></p>
+            </section>
+
+            <section class="practice-card practice-recap" id="practice-recap" aria-label="Drill results"
+                data-testid="practice-recap" hidden>
+                <p class="page-kicker">Drill complete</p>
+                <h2 id="practice-recap-title">Nice work.</h2>
+                <div class="practice-unlock-banner" id="practice-unlock-celebration"
+                    data-testid="practice-unlock-celebration" hidden>
+                    <p class="practice-unlock-title" id="practice-unlock-title">New tier unlocked!</p>
+                    <p class="practice-unlock-copy" id="practice-unlock-copy"></p>
+                    <button class="btn btn--primary" id="practice-try-next-tier"
+                        data-testid="practice-try-next-tier" type="button" hidden>Try next tier →</button>
+                </div>
+                <dl class="practice-recap-grid" id="practice-recap-grid"></dl>
+                <div class="practice-next-goal" id="practice-next-goal" data-testid="practice-next-goal">
+                    <p class="practice-next-goal-label">Next goal</p>
+                    <p class="practice-next-goal-headline" id="practice-next-goal-headline"></p>
+                    <p class="practice-next-goal-detail" id="practice-next-goal-detail"></p>
+                </div>
+                <div class="practice-recap-actions">
+                    <button class="btn btn--primary" id="practice-retry" type="button">Run another</button>
+                    <button class="btn btn--secondary" id="practice-change-setup" type="button">Change drill</button>
+                    <a class="btn btn--secondary" href="/src/pages/practice-stats.html">View practice stats</a>
+                </div>
+            </section>
+        </div>
+        <div class="practice-toast-region" id="practice-toast-region" aria-live="polite" aria-atomic="false"></div>
+    </main>
+
+    <footer class="page-actions" role="contentinfo">
+        <a class="btn btn--tertiary" href="/src/pages/index.html">Welcome</a>
+        <span class="practice-local-note">No sign-up. Saved on this device only.</span>
+        <a class="btn btn--secondary" href="/src/pages/level-select.html">Game routes</a>
+    </footer>
+
+    <script src="/src/scripts/utils-sanitizer.js" defer></script>
+    <script src="/src/scripts/user-settings.helpers.js" defer></script>
+    <script src="/src/scripts/user-settings.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.state.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.ui.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.gameplay.js" defer></script>
+    <script src="/src/scripts/interaction-audio.cyberpunk.bootstrap.js" defer></script>
+    <script src="/src/scripts/player-storage.helpers.js" defer></script>
+    <script src="/src/scripts/player-storage.js" defer></script>
+    <script src="/src/scripts/practice/practice-problems.js" defer></script>
+    <script src="/src/scripts/practice/practice-progression.js" defer></script>
+    <script src="/src/scripts/practice/practice-page.js" defer></script>
+    <script src="/src/scripts/service-worker-register.js?v=20261226-revamp-1" defer></script>
+</body>
+
+</html>

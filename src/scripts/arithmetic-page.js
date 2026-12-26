@@ -486,6 +486,7 @@
       }
     });
     document.addEventListener("keydown", handleKeydown);
+    window.addEventListener("pagehide", clearTimers);
   }
 
   function applyDeepLink() {

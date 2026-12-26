@@ -16,6 +16,8 @@
     playerName: null,
     overallSummary: null,
     levelStats: null,
+    practiceStats: null,
+    practiceHistory: null,
     historyList: null,
     focusCleanup: null,
   };
@@ -85,7 +87,7 @@
       state.nameInput.value = savedName;
     }
     render.renderSummary(state);
-    setNameFeedback(`Saved as ${savedName}.`, "success");
+    setNameFeedback(`Saved on this device only as ${savedName}.`, "success");
     return true;
   }
 
@@ -109,6 +111,8 @@
     state.playerName = document.getElementById("scoreboard-player-name");
     state.overallSummary = document.getElementById("scoreboard-overall-summary");
     state.levelStats = document.getElementById("scoreboard-level-stats");
+    state.practiceStats = document.getElementById("scoreboard-practice-stats");
+    state.practiceHistory = document.getElementById("scoreboard-practice-history");
     state.historyList = document.getElementById("scoreboard-history-list");
 
     if (

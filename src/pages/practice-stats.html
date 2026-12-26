@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Local practice statistics for addition, subtraction, multiplication and division drills. Saved on this device only." />
+  <meta name="theme-color" content="#070b14" />
+  <title>Practice Stats — Math Master</title>
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self';">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&display=swap" />
+  <link rel="stylesheet" href="/src/styles/life-stats.css" />
+  <link rel="stylesheet" href="/src/styles/css/practice-stats.css" />
+  <link rel="stylesheet" href="/src/styles/css/service-worker-register.css" />
+  <link rel="stylesheet" href="/src/styles/css/star-wars.theme.tokens.css" />
+  <link rel="stylesheet" href="/src/styles/css/star-wars.theme.surfaces.css" />
+  <link rel="stylesheet" href="/src/styles/css/star-wars.theme.controls.css" />
+  <link rel="stylesheet" href="/src/styles/css/star-wars.theme.motion.css" />
+  <link rel="stylesheet" href="/src/styles/css/star-wars.theme.signature.css" />
+</head>
+
+<body class="ls-body practice-stats-page">
+  <main class="ls-page">
+    <header class="ls-header">
+      <div>
+        <p class="practice-stats-kicker">Local training log</p>
+        <h1 class="ls-title">Practice Stats</h1>
+        <p class="practice-stats-note">No account. Everything here lives only in this browser's local cache.</p>
+      </div>
+      <div class="ls-actions">
+        <a class="ls-btn" href="/src/pages/practice.html">Back to practice</a>
+        <button id="ps-export-json" class="ls-btn" type="button">Export JSON</button>
+        <button id="ps-export-csv" class="ls-btn" type="button">Export CSV</button>
+        <button id="ps-clear" class="ls-btn danger" type="button">Clear practice stats</button>
+      </div>
+    </header>
+
+    <section id="ps-cards" class="ls-cards" aria-label="Practice summary"></section>
+
+    <section id="ps-progression" class="ps-panel ps-progression" data-testid="ps-progression" aria-label="Rank and achievements"></section>
+
+    <nav id="ps-tabs" class="ls-tabs" role="tablist" aria-label="Fact mastery mode">
+      <button class="ls-tab" type="button" role="tab" data-mode="add-sub" aria-selected="true"
+        id="ps-tab-add-sub">Add / Subtract</button>
+      <button class="ls-tab" type="button" role="tab" data-mode="mul-div" aria-selected="false"
+        id="ps-tab-mul-div">Multiply / Divide</button>
+    </nav>
+
+    <section class="ps-panel" aria-label="Per-fact mastery">
+      <h2>Fact mastery <span class="ps-panel-hint">weakest first</span></h2>
+      <div class="ps-table-wrap">
+        <table id="ps-facts" class="ps-table" data-testid="ps-facts">
+          <thead>
+            <tr><th scope="col">Fact</th><th scope="col">Correct</th><th scope="col">Attempts</th><th scope="col">Accuracy</th><th scope="col">Avg time</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="ps-facts-empty" class="ps-empty" data-testid="ps-facts-empty" hidden>No facts recorded yet. Run a drill to start tracking.</p>
+    </section>
+
+    <section class="ps-panel" aria-label="Session history">
+      <h2>Session history <span class="ps-panel-hint">most recent</span></h2>
+      <ul id="ps-sessions" class="ps-sessions" data-testid="ps-sessions"></ul>
+      <p id="ps-sessions-empty" class="ps-empty" hidden>No sessions recorded yet.</p>
+    </section>
+  </main>
+
+  <script src="/src/scripts/utils-sanitizer.js" defer></script>
+  <script src="/src/scripts/player-storage.helpers.js" defer></script>
+  <script src="/src/scripts/player-storage.js" defer></script>
+  <script src="/src/scripts/practice/practice-problems.js" defer></script>
+  <script src="/src/scripts/practice/practice-progression.js" defer></script>
+  <script src="/src/scripts/practice/practice-stats-page.js" defer></script>
+  <script src="/src/scripts/service-worker-register.js?v=20261226-revamp-1" defer></script>
+</body>
+
+</html>

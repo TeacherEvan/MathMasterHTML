@@ -236,3 +236,31 @@ body.user-reduced-motion .settings-dialog-close {
 		transition: none !important;
 	}
 }
+
+/* The practice-drills link joins credit, settings and reset in a narrow
+   action band. Drop the credit and wrap button labels so nothing overlaps. */
+@media (max-width: 430px) {
+	body.level-page .level-actions__center .creator-credit {
+		display: none;
+	}
+
+	body.level-page .level-actions__center .btn {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		line-height: 1.1;
+	}
+}
+
+.level-progression-cue {
+	margin: 0.25rem 0 0;
+	color: var(--sw-holo-dim, #9fb8c8);
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 0.64rem;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+}
+
+.level-card .level-button {
+	flex-shrink: 0;
+	min-height: 49px;
+}

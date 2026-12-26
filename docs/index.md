@@ -16,6 +16,7 @@ This index lists every maintained documentation surface in the repository and ho
 ## Docs folder
 
 - [`docs/SECURITY.md`](SECURITY.md) — Canonical output-escaping rule (`window.DomSanitizer.escapeHTML`).
+- Local practice feature: `src/scripts/practice/practice-problems.js` (pure generator), `src/scripts/practice/practice-page.js` (drill UI), `src/scripts/practice/practice-stats-page.js` (dashboard), `src/pages/practice.html`, `src/pages/practice-stats.html`; stats schema lives in `player-storage.helpers.js` / `player-storage.js` (profile v5).
 - [`docs/plans/SurgicalAudit Matmaster.txt`](plans/SurgicalAudit%20Matmaster.txt) — Full-repository audit findings and P0/P1/P2/P3 remediation prompts.
 - [`docs/plans/2026-08-29-cosmic-ui-console.txt`](plans/2026-08-29-cosmic-ui-console.txt) — Cosmic console polish + Evan pulse target implementation plan.
 

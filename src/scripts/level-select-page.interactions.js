@@ -14,8 +14,12 @@
     COMPACT_BREAKPOINT: "(max-width: 768px)",
   });
 
+  const backButtons = Array.from(
+    document.querySelectorAll("#back-button-top, #back-button-bottom, .back-button"),
+  );
   const elements = {
-    backButton: document.querySelector("#back-button-top, #back-button-bottom, .back-button"),
+    backButtons,
+    backButton: backButtons[0] || null,
     cards: Array.from(document.querySelectorAll(".level-card")),
     levelButtons: Array.from(document.querySelectorAll(".level-button")),
     routeButtons: Array.from(document.querySelectorAll(".route-switcher-button")),
@@ -253,9 +257,9 @@
     attachRouteHandlers();
     syncCompactLayout();
 
-    if (elements.backButton) {
-      elements.backButton.addEventListener("click", goBack);
-    }
+    elements.backButtons.forEach((button) => {
+      button.addEventListener("click", goBack);
+    });
   }
 
   function destroyInteractions() {
@@ -264,9 +268,9 @@
 
     detachHandlers();
 
-    if (elements.backButton) {
-      elements.backButton.removeEventListener("click", goBack);
-    }
+    elements.backButtons.forEach((button) => {
+      button.removeEventListener("click", goBack);
+    });
   }
 
   window.LevelSelectPage = window.LevelSelectPage || {};

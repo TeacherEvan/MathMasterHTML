@@ -24,6 +24,42 @@ console.log("🔤 Game symbol handler core loading...");
   let totalCorrectAnswers = 0;
   let consecutiveWrongAnswers = 0;
   const PURPLE_WORM_THRESHOLD = 3;
+  const feedbackTimers = {
+    glow: null,
+    screenEffect: null,
+    screenEffectClass: null,
+    incorrect: null,
+  };
+
+  function getFeedbackTiming() {
+    const timing = window.GameConstants?.FEEDBACK_TIMING;
+    return {
+      glowMs: Number(timing?.GLOW_MS) || 300,
+      screenEffectMs: Number(timing?.SCREEN_EFFECT_MS) || 500,
+      incorrectFlashMs: Number(timing?.INCORRECT_FLASH_MS) || 400,
+    };
+  }
+
+  function clearFeedbackTimers() {
+    if (feedbackTimers.glow !== null) {
+      clearTimeout(feedbackTimers.glow);
+      feedbackTimers.glow = null;
+    }
+    if (feedbackTimers.screenEffect !== null) {
+      clearTimeout(feedbackTimers.screenEffect);
+      feedbackTimers.screenEffect = null;
+    }
+    if (feedbackTimers.incorrect !== null) {
+      clearTimeout(feedbackTimers.incorrect);
+      feedbackTimers.incorrect = null;
+    }
+    document.body?.classList?.remove("feedback-glow", "incorrect-flash");
+    if (feedbackTimers.screenEffectClass) {
+      document.body?.classList?.remove(feedbackTimers.screenEffectClass);
+      feedbackTimers.screenEffectClass = null;
+    }
+    document.body?.style?.removeProperty?.("--feedback-glow-alpha");
+  }
 
   function notifySymbolRevealed(targetSymbol, span) {
     document.dispatchEvent(
@@ -88,19 +124,40 @@ console.log("🔤 Game symbol handler core loading...");
       document.dispatchEvent(new Event(GameEvents.FIRST_LINE_SOLVED));
     }
 
+    const timing = getFeedbackTiming();
     const intensity = Math.min(0.3 * comboFeedback.multiplier, 0.5);
-    document.body.style.background = `radial-gradient(circle, rgba(0,255,0,${intensity}), rgba(0,0,0,1))`;
+    document.body.style?.setProperty?.("--feedback-glow-alpha", String(intensity));
+    document.body.classList.add("feedback-glow");
+
+    if (feedbackTimers.glow !== null) {
+      clearTimeout(feedbackTimers.glow);
+    }
+    feedbackTimers.glow = setTimeout(() => {
+      feedbackTimers.glow = null;
+      document.body.classList.remove("feedback-glow");
+      document.body.style?.removeProperty?.("--feedback-glow-alpha");
+    }, timing.glowMs);
 
     if (comboFeedback.screenEffect) {
+      if (feedbackTimers.screenEffect !== null) {
+        clearTimeout(feedbackTimers.screenEffect);
+      }
+      if (
+        feedbackTimers.screenEffectClass &&
+        feedbackTimers.screenEffectClass !== comboFeedback.screenEffect
+      ) {
+        document.body.classList.remove(feedbackTimers.screenEffectClass);
+      }
+      feedbackTimers.screenEffectClass = comboFeedback.screenEffect;
       document.body.classList.add(comboFeedback.screenEffect);
-      setTimeout(() => {
-        document.body.classList.remove(comboFeedback.screenEffect);
-      }, 500);
+      feedbackTimers.screenEffect = setTimeout(() => {
+        feedbackTimers.screenEffect = null;
+        if (feedbackTimers.screenEffectClass) {
+          document.body.classList.remove(feedbackTimers.screenEffectClass);
+          feedbackTimers.screenEffectClass = null;
+        }
+      }, timing.screenEffectMs);
     }
-
-    setTimeout(() => {
-      document.body.style.background = "";
-    }, 300);
 
     window.GameSymbolHelpers?.revealSpecificSymbol({
       targetSymbol: clickedSymbol,
@@ -133,8 +190,15 @@ console.log("🔤 Game symbol handler core loading...");
       consecutiveWrongAnswers = 0;
     }
 
+    const timing = getFeedbackTiming();
+    if (feedbackTimers.incorrect !== null) {
+      clearTimeout(feedbackTimers.incorrect);
+    }
     document.body.classList.add("incorrect-flash");
-    setTimeout(() => document.body.classList.remove("incorrect-flash"), 400);
+    feedbackTimers.incorrect = setTimeout(() => {
+      feedbackTimers.incorrect = null;
+      document.body.classList.remove("incorrect-flash");
+    }, timing.incorrectFlashMs);
   }
 
   function checkLineCompletion(source = DEFAULT_LINE_COMPLETION_SOURCE) {
@@ -217,11 +281,14 @@ console.log("🔤 Game symbol handler core loading...");
     return false;
   }
 
+  window.addEventListener?.("pagehide", clearFeedbackTimers);
+
   window.GameSymbolHandlerCore = {
     handleCorrectAnswer,
     handleIncorrectAnswer,
     checkLineCompletion,
     revealHelpSymbol,
+    clearFeedbackTimers,
     getCurrentStepIndex,
     get totalCorrectAnswers() {
       return totalCorrectAnswers;

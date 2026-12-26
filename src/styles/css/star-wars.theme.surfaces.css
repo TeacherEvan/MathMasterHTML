@@ -712,3 +712,105 @@ body.welcome-page .settings-dialog-actions {
     font-size: 0.66rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   13. UNIFIED SURFACES — Mode select, Support links, Practice & Practice Stats
+   Replaces leftover Matrix-green surfaces on landing mode cards with cohesive
+   durasteel / Alliance holo-cyan / Republic gold specular plates.
+   -------------------------------------------------------------------------- */
+.mode-select__title,
+.support-block__title {
+  color: var(--sw-gold);
+}
+
+.mode-card {
+  border-color: var(--sw-line);
+  background: var(--sw-surface-elevated);
+  color: var(--sw-text);
+  box-shadow: var(--mm-specular-top), 0 12px 28px -10px oklch(0 0 0 / 0.52);
+  contain: layout style;
+}
+
+.mode-card--arithmetic {
+  border-color: oklch(0.865 0.135 88 / 0.44);
+  background:
+    linear-gradient(160deg, var(--sw-gold-soft), transparent 46%),
+    var(--sw-surface-elevated);
+}
+
+.mode-card--algebra {
+  border-color: oklch(0.855 0.110 212 / 0.36);
+  background:
+    linear-gradient(160deg, oklch(0.855 0.110 212 / 0.1), transparent 46%),
+    var(--sw-surface-elevated);
+}
+
+.mode-card__badge {
+  border-color: oklch(0.865 0.135 88 / 0.42);
+  background: var(--sw-gold-soft);
+  color: var(--sw-gold);
+  box-shadow: var(--mm-specular-top);
+}
+
+.mode-card--algebra .mode-card__badge {
+  border-color: oklch(0.855 0.110 212 / 0.45);
+  background: oklch(0.855 0.110 212 / 0.14);
+  color: var(--sw-holo);
+}
+
+.mode-card__name {
+  color: var(--sw-text);
+}
+
+.mode-card__tag {
+  background: var(--sw-gold);
+  color: var(--btn-primary-fg);
+}
+
+.mode-card__copy,
+.support-block__copy {
+  color: var(--sw-text-dim);
+}
+
+.support-link {
+  border-color: oklch(0.865 0.135 88 / 0.34);
+  background:
+    linear-gradient(180deg, oklch(0.865 0.135 88 / 0.1), oklch(0.12 0.018 260 / 0.85));
+  color: var(--sw-gold);
+  box-shadow: var(--mm-specular-top);
+}
+
+.support-link--hub {
+  border-color: oklch(0.855 0.110 212 / 0.44);
+  background:
+    linear-gradient(180deg, oklch(0.855 0.110 212 / 0.14), oklch(0.12 0.018 260 / 0.85));
+  color: var(--sw-holo);
+}
+
+.practice-card,
+.ps-panel {
+  border-color: var(--sw-line);
+  background-color: var(--sw-void);
+  box-shadow:
+    var(--mm-specular-top),
+    0 24px 60px -28px oklch(0 0 0 / 0.86);
+  contain: layout style;
+}
+
+.practice-recap-grid > div,
+.ps-session {
+  border-color: oklch(0.855 0.110 212 / 0.22);
+  background: var(--sw-surface-inset);
+  box-shadow: var(--mm-specular-top);
+}
+
+.scoreboard-practice-link {
+  color: var(--sw-gold);
+}
+
+body.practice-page .page-topbar,
+body.practice-page .page-actions {
+  background:
+    linear-gradient(180deg, oklch(0.135 0.019 258 / 0.92), oklch(0.068 0.012 264 / 0.9));
+  border-color: var(--sw-line-soft);
+}

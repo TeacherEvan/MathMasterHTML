@@ -17,6 +17,8 @@ Open `http://localhost:8000/game.html?level=beginner` after the server starts.
 - `src/pages/arithmetic.html`: early-learner arithmetic mode (addition, subtraction, multiplication; 4 stages each, 8-question sessions)
 - `src/pages/level-select.html`: algebra level selection page
 - `src/pages/game.html`: active algebra gameplay page
+- `src/pages/practice.html`: local arithmetic drills (`+ / −` and `× / ÷`) with per-question feedback and session recap
+- `src/pages/practice-stats.html`: local-only practice dashboard (per-operation totals, per-fact mastery, session history, JSON/CSV export)
 
 ## Arithmetic Mode
 
@@ -33,9 +35,13 @@ Open `http://localhost:8000/game.html?level=beginner` after the server starts.
 Support links (shared hub, Ko-fi, Wise, Paystack via hub) live on the landing page and in
 `.github/FUNDING.yml`.
 
+## Local Progress
+
+No account or sign-up exists. Progress lives in `localStorage` under `mathmaster_player_profile_v1`; the v5 profile adds a `practice` section with per-operation stats, per-fact mastery (`7+8`, `56÷8`), and capped session history. The level-select **Reset** action clears it along with the rest of the local profile, and the practice dashboard has its own scoped "Clear practice stats" action.
+
 ## Runtime Notes
 
-- `src/styles/css/star-wars.theme.*.css` owns the visual skin (Star Wars palette, holo chrome, tactile controls, starfield void): `tokens` → `surfaces` → `controls` → `motion`, loaded last on every runtime page so they win the cascade. No DOM, state, or event contract changes live in those files.
+- `src/styles/css/star-wars.theme.*.css` owns the visual skin (Star Wars palette, holo chrome, tactile controls, starfield void): `tokens` → `surfaces` → `controls` → `motion` → `signature`, loaded last on every runtime page so they win the cascade. No DOM, state, or event contract changes live in those files. New pages must load the same stack, ending with `signature`, to inherit the skin and the shared tactile/focus contracts.
 - `src/scripts/display-manager.js` owns panel sizing and compact/mobile classification.
 - Compact mobile console clearance is exposed through `body.console-compact-clearance`. Panel A/B/C geometry is open to enhancement; when it changes, re-verify that the floating console still clears every panel with `tests/console-interactions.spec.js`, `tests/game-portrait-device-contract.spec.js`, and `tests/hud-mobile-viewport.spec.js` at 390px coarse-pointer and in landscape.
 - Console and symbol-choice touch latency is handled with CSS `touch-action` plus primary-pointer activation, while programmatic `click()` paths remain valid for tests and assistive tooling.

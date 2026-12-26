@@ -7,6 +7,11 @@
     ANIMATE_DELAY_MS: 850,
   });
   const LEVELS = ["beginner", "warrior", "master"];
+  const PRACTICE_MODES_BY_LEVEL = {
+    beginner: ["add-sub"],
+    warrior: ["add-sub", "mul-div"],
+    master: ["mul-div"],
+  };
   const SCOREBOARD_STATS = [
     {
       className: "completion-stat",
@@ -81,6 +86,21 @@
     };
   }
 
+  function getPracticeAccuracy(levelName) {
+    const summary = window.PlayerStorage?.getPracticeSummary?.();
+    if (!summary) return null;
+    const modes = PRACTICE_MODES_BY_LEVEL[levelName] || [];
+    let attempts = 0;
+    let correct = 0;
+    modes.forEach((mode) => {
+      const stats = summary.modes?.[mode] || {};
+      attempts += Math.max(0, Number(stats.attempts) || 0);
+      correct += Math.max(0, Number(stats.correct) || 0);
+    });
+    if (!attempts) return null;
+    return Math.round((correct / attempts) * 100);
+  }
+
   function upsertStat(statsSection, className, label, value) {
     let stat = statsSection.querySelector(`.${className}`);
     if (!stat) {
@@ -112,7 +132,7 @@
       const levelName = LEVELS[index];
       const countKey = `mathmaster_problems_${levelName}`;
       const rawValue = safeGetLocalStorage(countKey);
-      const problemsCompleted = parseInt(rawValue || "0", 10);
+      const problemsCompleted = Math.max(0, parseInt(rawValue || "0", 10) || 0);
       const levelSummary = getLevelSummary(levelName, problemsCompleted);
 
       const percentage = Math.min(
@@ -131,6 +151,45 @@
               : formatScore(rawValueForStat);
           upsertStat(statsSection, className, label, formattedValue);
         });
+
+        const practiceAccuracy = getPracticeAccuracy(levelName);
+        if (practiceAccuracy !== null) {
+          upsertStat(
+            statsSection,
+            "practice-accuracy-stat",
+            "Practice accuracy",
+            `${practiceAccuracy}%`,
+          );
+        }
+      }
+
+      const progressContainer = card?.querySelector(".progress-container");
+      if (progressContainer && window.AlgebraProgression?.getRouteProgression) {
+        const profile = getPlayerProfile();
+        const mergedProfile = {
+          ...(profile && typeof profile === "object" ? profile : {}),
+          levels: {
+            ...(profile?.levels && typeof profile.levels === "object" ? profile.levels : {}),
+            [levelName]: {
+              ...(profile?.levels?.[levelName] && typeof profile.levels[levelName] === "object"
+                ? profile.levels[levelName]
+                : {}),
+              problemsCompleted: levelSummary.problemsCompleted,
+            },
+          },
+        };
+        const progression = window.AlgebraProgression.getRouteProgression(
+          levelName,
+          mergedProfile,
+        );
+        let cueEl = progressContainer.querySelector(".level-progression-cue");
+        if (!cueEl) {
+          cueEl = document.createElement("p");
+          cueEl.className = "level-progression-cue";
+          cueEl.setAttribute("data-testid", "algebra-progression-cue");
+          progressContainer.appendChild(cueEl);
+        }
+        cueEl.textContent = `${progression.statusText} · ${progression.cueText}`;
       }
 
       bar.style.transition = prefersReducedMotion()
@@ -150,7 +209,7 @@
 
   function resetProgress() {
     const confirmReset = confirm(
-      "Reset all local progress? This clears console slots, scoreboard data, and problem completion counts on this device.",
+      "Reset all local progress? This clears console slots, scoreboard data, problem completion counts, and arithmetic practice stats on this device.",
     );
 
     if (!confirmReset) return;

@@ -26,6 +26,16 @@ const redirectCases = [
     entrypoint: "/arithmetic.html?operation=addition&stage=1#mission",
     expected: /\/src\/pages\/arithmetic\.html\?operation=addition&stage=1#mission$/,
   },
+  {
+    name: "practice entrypoint preserves query parameters and hash fragments",
+    entrypoint: "/practice.html?mode=add-sub#drill",
+    expected: /\/src\/pages\/practice\.html\?mode=add-sub#drill$/,
+  },
+  {
+    name: "practice-stats entrypoint preserves query parameters and hash fragments",
+    entrypoint: "/practice-stats.html?tab=mul-div#facts",
+    expected: /\/src\/pages\/practice-stats\.html\?tab=mul-div#facts$/,
+  },
 ];
 
 test.describe("root redirect entrypoints", () => {

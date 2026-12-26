@@ -89,12 +89,84 @@ body.welcome-page .page-actions > #begin-training-button {
 }
 
 body.welcome-page .welcome-actions__row {
-  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   body.welcome-page .welcome-actions__row {
-    grid-template-columns: minmax(max-content, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  body.welcome-page .welcome-actions__row > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 340px) {
+  body.welcome-page .welcome-actions__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Practice page narrow-viewport fit: prevent topbar / footer from forcing
+   the 390px mobile viewport wider than the screen (was 441px). */
+@media (max-width: 560px) {
+  body.practice-page .page-topbar {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    padding: 0.45rem 0.6rem;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  body.practice-page .page-topbar__brand {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body.practice-page .page-topbar .btn {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  body.practice-page .page-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 0.5rem;
+    padding: 0.45rem 0.6rem;
+    max-width: 100%;
+  }
+
+  body.practice-page .page-actions .practice-local-note {
+    order: 3;
+    flex: 1 1 100%;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  body.practice-page .page-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  body.practice-page .practice-header h1 {
+    font-size: clamp(1.45rem, 7vw, 2.2rem);
+    overflow-wrap: anywhere;
+  }
+
+  body.practice-page .practice-mode-switch {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -125,6 +197,10 @@ body.welcome-page .welcome-actions__row {
    11. REDUCED MOTION — collapse spatial translation, keep gentle indicators
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   .btn,
   .btn::after,
   .icon-button,
@@ -134,9 +210,21 @@ body.welcome-page .welcome-actions__row {
   .console-slot,
   .power-up-item,
   .level-card,
-  .route-switcher-button {
+  .route-switcher-button,
+  .mode-card,
+  .support-link,
+  .practice-card,
+  .practice-select,
+  .practice-answer,
+  .scoreboard-name-save,
+  .scoreboard-close-button {
     transition-duration: 0.01ms !important;
     transform: none !important;
+  }
+
+  /* Keep scaleX() progress encoding intact under reduced motion. */
+  .progress-fill {
+    transition-duration: 0.01ms !important;
   }
 
   .matrix-column {
@@ -183,7 +271,14 @@ section[id],
   .route-switcher-button,
   .display-panel,
   .ls-card,
-  .ls-chart-card {
+  .ls-chart-card,
+  .mode-card,
+  .support-link,
+  .practice-card,
+  .practice-select,
+  .practice-answer,
+  .ps-panel,
+  .ps-session {
     border-color: var(--sw-text);
   }
 
@@ -203,7 +298,14 @@ section[id],
   .route-switcher-button,
   .display-panel,
   .ls-card,
-  .ls-chart-card {
+  .ls-chart-card,
+  .mode-card,
+  .support-link,
+  .practice-card,
+  .practice-select,
+  .practice-answer,
+  .ps-panel,
+  .ps-session {
     border: 1px solid ButtonText;
     background: ButtonFace;
     color: ButtonText;
@@ -229,9 +331,18 @@ section[id],
 
 /* Every live metric on every board, not just the game HUD. */
 #streak-count,
+#timer-display,
+#timer-value,
+.stat-value,
 .ls-card .sub,
 .scoreboard-summary-grid dd,
-.scoreboard-history-list li {
+.scoreboard-history-list li,
+.practice-question,
+.practice-answer,
+.practice-progress-meta,
+.practice-recap-grid dd,
+.ps-table,
+.ps-session-score {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }

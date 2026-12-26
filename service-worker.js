@@ -17,7 +17,7 @@ const serviceWorkerScope = /** @type {{
   skipWaiting: () => Promise<void>;
 }} */ (/** @type {unknown} */ (self));
 
-const BUILD_VERSION = "20261128-signature-visual-pass-1";
+const BUILD_VERSION = "20261226-revamp-1";
 const CACHE_PREFIX = "math-master";
 const CACHE_NAME = `${CACHE_PREFIX}-static-${BUILD_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${BUILD_VERSION}`;
@@ -26,6 +26,10 @@ const ACTIVE_RUNTIME_PAGES = [
   "/src/pages/index.html",
   "/src/pages/level-select.html",
   "/src/pages/game.html",
+  "/src/pages/arithmetic.html",
+  "/src/pages/life-stats.html",
+  "/src/pages/practice.html",
+  "/src/pages/practice-stats.html",
 ];
 const DYNAMIC_GAME_MODULES = [
   "/src/scripts/game-init.js",
@@ -60,10 +64,18 @@ const STATIC_ASSETS = [
   "/index.html",
   "/level-select.html",
   "/game.html",
+  "/arithmetic.html",
+  "/life-stats.html",
+  "/practice.html",
+  "/practice-stats.html",
   "/manifest.json",
   "/src/pages/index.html",
   "/src/pages/level-select.html",
   "/src/pages/game.html",
+  "/src/pages/arithmetic.html",
+  "/src/pages/life-stats.html",
+  "/src/pages/practice.html",
+  "/src/pages/practice-stats.html",
   "/src/styles/css/index.css",
   "/src/styles/css/level-select.css",
   "/src/styles/css/game.css",
@@ -85,17 +97,33 @@ const STATIC_ASSETS = [
   "/src/styles/css/star-wars.theme.controls.css",
   "/src/styles/css/star-wars.theme.motion.css",
   "/src/styles/css/star-wars.theme.signature.css",
+  "/src/styles/css/arithmetic.css",
+  "/src/styles/css/mode-select.css",
+  "/src/styles/css/practice.css",
+  "/src/styles/css/practice-stats.css",
   "/src/styles/life-stats.css",
   "/src/scripts/service-worker-register.js",
+  "/src/scripts/arithmetic-engine.js",
+  "/src/scripts/arithmetic-page.js",
   "/src/scripts/index-page.matrix.js",
   "/src/scripts/index-page.effects.js",
   "/src/scripts/index-page.ripple.js",
   "/src/scripts/index-page.core.js",
   "/src/scripts/index-page.js",
+  "/src/scripts/index-page.scoreboard.render.js",
+  "/src/scripts/index-page.scoreboard.js",
+  "/src/scripts/utils-sanitizer.js",
+  "/src/scripts/player-storage.helpers.js",
+  "/src/scripts/player-storage.js",
   "/src/scripts/level-select-page.effects.js",
   "/src/scripts/level-select-page.interactions.js",
   "/src/scripts/level-select-page.progress.js",
   "/src/scripts/level-select-page.js",
+  "/src/scripts/practice/practice-problems.js",
+  "/src/scripts/practice/practice-progression.js",
+  "/src/scripts/practice/practice-page.js",
+  "/src/scripts/practice/practice-stats-page.js",
+  "/src/scripts/algebra-progression.js",
   "/src/scripts/game-page.js",
   "/src/scripts/utils.js",
   "/src/scripts/constants.js",

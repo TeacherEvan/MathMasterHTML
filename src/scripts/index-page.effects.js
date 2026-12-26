@@ -144,12 +144,37 @@
       clearInterval(state.pulseIntervalId);
       state.pulseIntervalId = null;
     }
+    if (state.ctaResetId) {
+      clearTimeout(state.ctaResetId);
+      state.ctaResetId = null;
+    }
   }
+
+  function destroyDynamicEffects() {
+    stopDynamicEffects();
+    if (state.motionListenerAttached && reducedMotionQuery) {
+      if (typeof reducedMotionQuery.removeEventListener === "function") {
+        reducedMotionQuery.removeEventListener(
+          "change",
+          handleMotionPreferenceChange,
+        );
+      } else if (typeof reducedMotionQuery.removeListener === "function") {
+        reducedMotionQuery.removeListener(handleMotionPreferenceChange);
+      }
+      state.motionListenerAttached = false;
+    }
+  }
+
+  window.addEventListener?.("pagehide", (event) => {
+    if (event?.persisted === true) return;
+    destroyDynamicEffects();
+  });
 
   window.IndexPageModules = window.IndexPageModules || {};
   window.IndexPageModules.effects = {
     startDynamicEffects,
     stopDynamicEffects,
+    destroyDynamicEffects,
     activatePrimaryCta,
   };
 })();

@@ -35,6 +35,35 @@ console.log("🎮 Console Manager UI loading");
       : "Choose a symbol to unlock the slot grid.";
   };
 
+  proto._updateProgressionBanner = function() {
+    const banner = document.getElementById("console-progression-banner");
+    const textEl = document.getElementById("console-progression-text");
+    const linkEl = document.getElementById("console-next-route-link");
+    if (!banner || !textEl || !window.AlgebraProgression?.getRouteProgression) {
+      return;
+    }
+
+    const levelKey =
+      typeof getLevelFromURL === "function"
+        ? getLevelFromURL()
+        : this.currentLevel || this.level || "beginner";
+    const profile = window.PlayerStorage?.getProfile?.() || null;
+    const info = window.AlgebraProgression.getRouteProgression(levelKey, profile);
+
+    textEl.textContent = `${info.label}: ${info.statusText} · ${info.cueText}`;
+    banner.hidden = false;
+
+    if (linkEl) {
+      if (info.nextRouteReady && info.nextLevelKey) {
+        linkEl.href = `/src/pages/game.html?level=${info.nextLevelKey}`;
+        linkEl.textContent = `Try ${info.nextLevelLabel} →`;
+        linkEl.hidden = false;
+      } else {
+        linkEl.hidden = true;
+      }
+    }
+  };
+
   proto.showSymbolSelectionModal = function() {
     if (this.isPendingSelection) {
       console.log("⚠️ Modal already open");
@@ -51,6 +80,12 @@ console.log("🎮 Console Manager UI loading");
 
     this.updatePositionButtons();
     this.updateSelectionStatus();
+    this._updateProgressionBanner?.();
+    queueMicrotask(() => {
+      if (this.isPendingSelection) {
+        this._updateProgressionBanner?.();
+      }
+    });
 
     document.body.classList.add("console-selection-active");
     document.body.classList.add("console-modal-open");

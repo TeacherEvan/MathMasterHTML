@@ -8,7 +8,7 @@
         "noImplicitAny": false,
         "maxNodeModuleJsDepth": 0,
         "lib": [
-            "ES2021",
+            "ES2022",
             "DOM"
         ]
     },
@@ -29,6 +29,10 @@
         "src/scripts/worm-pathfinding.js",
         "src/scripts/worm-obstacle-map.js",
         "src/scripts/worm-evasion.js",
+        "src/scripts/arithmetic-engine.js",
+        "src/scripts/arithmetic-page.js",
+        "src/scripts/algebra-progression.js",
+        "src/scripts/practice/**/*.js",
         "src/scripts/life-stats/**/*.js",
         "src/types/types/global.d.ts"
     ],

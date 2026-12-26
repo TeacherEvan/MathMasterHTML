@@ -490,6 +490,18 @@ input[type="range"]::-moz-range-thumb {
   .route-switcher-button,
   .settings-dialog-close,
   .settings-reset-button,
+  .support-link,
+  .mode-card,
+  .scoreboard-practice-link,
+  .scoreboard-name-save,
+  .scoreboard-close-button,
+  .level-select-mode-link a,
+  .practice-mode-switch .route-switcher-button,
+  .practice-select,
+  .practice-answer,
+  .practice-start,
+  .practice-answer-row .btn,
+  body.practice-page .btn,
   input[type="range"] {
     min-height: var(--mm-target-touch);
     min-width: var(--mm-target-touch);
@@ -500,4 +512,80 @@ input[type="range"]::-moz-range-thumb {
     width: var(--mm-target-touch);
     height: var(--mm-target-touch);
   }
+}
+
+/* --------------------------------------------------------------------------
+   8. EXTENDED SIX-STATE TACTILE CONTRACTS (Mode select, Support, Practice)
+   Compositor-only transitions, fine-pointer hover lift, instant press inset,
+   and high-contrast holo focus ring.
+   -------------------------------------------------------------------------- */
+.mode-card,
+.support-link,
+.practice-mode-switch .route-switcher-button,
+.practice-select,
+.practice-answer,
+.scoreboard-practice-link,
+.scoreboard-name-save,
+.scoreboard-close-button {
+  touch-action: manipulation;
+  transition:
+    transform var(--mm-dur-tactile) var(--mm-ease-tactile),
+    border-color var(--mm-dur-tactile) var(--mm-ease-tactile),
+    box-shadow var(--mm-dur-tactile) var(--mm-ease-tactile),
+    color var(--mm-dur-tactile) var(--mm-ease-tactile);
+}
+
+.support-link {
+  min-height: var(--mm-target-touch);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-card:hover,
+  .support-link:hover,
+  .practice-mode-switch .route-switcher-button:hover:not(.is-active),
+  .scoreboard-name-save:hover,
+  .scoreboard-close-button:hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--sw-line-strong);
+    box-shadow: var(--mm-specular-strong), var(--sw-glow-holo);
+  }
+
+  .mode-card--arithmetic:hover,
+  .support-link:hover:not(.support-link--hub) {
+    border-color: oklch(0.865 0.135 88 / 0.85);
+    box-shadow: var(--mm-specular-strong), var(--sw-glow-gold);
+  }
+}
+
+.mode-card:active,
+.support-link:active,
+.practice-mode-switch .route-switcher-button:active,
+.scoreboard-name-save:active,
+.scoreboard-close-button:active {
+  transition-duration: 25ms;
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  box-shadow: var(--mm-shadow-pressed);
+}
+
+.mode-card:focus-visible,
+.support-link:focus-visible,
+.practice-select:focus-visible,
+.practice-answer:focus-visible,
+.scoreboard-practice-link:focus-visible,
+.level-select-mode-link a:focus-visible {
+  outline: 2px solid var(--mm-focus);
+  outline-offset: 2px;
+}
+
+.scoreboard-practice-link {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.25rem;
+}
+
+.level-select-mode-link a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
 }

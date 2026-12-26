@@ -165,6 +165,12 @@
                 </svg>
                 Life Stats
             </a>
+            <a id="practice-menu-button" class="btn btn--secondary" href="/src/pages/practice.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M4 7h16M4 17h16M9 4v6M15 14v6" />
+                </svg>
+                Practice
+            </a>
         </div>
         <p class="welcome-hint">Press <kbd>Enter</kbd> to continue or tap a route above.</p>
         <div class="creator-credit">Created by Teacher Evan</div>
@@ -204,6 +210,13 @@
             <section class="scoreboard-section" data-no-nav="true">
                 <h3 data-no-nav="true">Level breakdown</h3>
                 <div id="scoreboard-level-stats" class="scoreboard-level-grid" data-no-nav="true"></div>
+            </section>
+
+            <section class="scoreboard-section" data-no-nav="true">
+                <h3 data-no-nav="true">Arithmetic practice</h3>
+                <div id="scoreboard-practice-stats" class="scoreboard-level-grid" data-no-nav="true"></div>
+                <ul id="scoreboard-practice-history" class="scoreboard-history-list" data-no-nav="true"></ul>
+                <a class="scoreboard-practice-link" href="/src/pages/practice-stats.html" data-no-nav="true">Open full practice stats →</a>
             </section>
 
             <section class="scoreboard-section" data-no-nav="true">
@@ -325,8 +338,8 @@
     <script src="/src/scripts/index-page.js" defer></script>
 
     <!-- Service Worker Registration -->
-    <script src="/src/scripts/build-version.js?v=20260503-mobile-touch-accuracy-1"></script>
-    <script src="/src/scripts/service-worker-register.js?v=20261128-signature-visual-pass-1"></script>
+    <script src="/src/scripts/build-version.js?v=20261226-revamp-1"></script>
+    <script src="/src/scripts/service-worker-register.js?v=20261226-revamp-1"></script>
 </body>
 
 </html>

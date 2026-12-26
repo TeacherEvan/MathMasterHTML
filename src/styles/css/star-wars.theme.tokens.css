@@ -161,4 +161,22 @@
   --mm-dur-tactile: 140ms;
   --mm-target-touch: 44px;                  /* WCAG 2.2 SC 2.5.8 coarse */
   --mm-sticky-clearance: 4.75rem;           /* WCAG 2.2 SC 2.4.11 */
+
+  /* Verified sRGB-in-gamut elevation & tactile feedback tokens */
+  --sw-surface-elevated: linear-gradient(
+    160deg,
+    oklch(0.195 0.024 256 / 0.94),
+    oklch(0.078 0.013 264 / 0.96)
+  );
+  --sw-surface-inset: oklch(0.095 0.015 262 / 0.88);
+  --sw-plasma-soft: oklch(0.865 0.180 150 / 0.16);
+  --sw-crimson-soft: oklch(0.610 0.195 25 / 0.18);
+  --sw-gold-soft: oklch(0.865 0.135 88 / 0.14);
+  --mm-shadow-tactile:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 2px 6px -1px oklch(0 0 0 / 0.5),
+    0 10px 24px -8px oklch(0 0 0 / 0.48);
+  --mm-shadow-pressed:
+    inset 0 2px 5px oklch(0 0 0 / 0.65),
+    0 1px 2px oklch(0 0 0 / 0.4);
 }

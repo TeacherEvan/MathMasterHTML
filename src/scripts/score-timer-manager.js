@@ -189,15 +189,22 @@ console.log("⏱️ ScoreTimerManager loading...");
 
       if (window.PlayerStorage) {
         try {
+          const resolvedLevelKey =
+            levelKey ||
+            (typeof getLevelFromURL === "function"
+              ? getLevelFromURL()
+              : "beginner");
           const name = window.PlayerStorage.ensurePlayerName();
           const level = window.PlayerStorage.recordProblemResult(
-            levelKey ||
-              (typeof getLevelFromURL === "function"
-                ? getLevelFromURL()
-                : "beginner"),
+            resolvedLevelKey,
             this.getDisplayedScore(),
           );
-          console.log("💾 Saved score:", { name, levelKey, level });
+          document.dispatchEvent(
+            new CustomEvent("playerProfileUpdated", {
+              detail: { levelKey: resolvedLevelKey, level },
+            }),
+          );
+          console.log("💾 Saved score:", { name, levelKey: resolvedLevelKey, level });
         } catch (e) {
           console.warn("⚠️ Failed to save player score:", e);
         }
