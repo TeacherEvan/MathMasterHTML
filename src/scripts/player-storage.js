@@ -20,6 +20,14 @@ console.log("💾 PlayerStorage loading...");
     normalizeRecentHistory,
     buildOverallSummary,
     migrateProfile,
+    PRACTICE_MODES,
+    createEmptyFactStats,
+    createDefaultPracticeStats,
+    normalizePracticeStats,
+    normalizePracticeSession,
+    buildPracticeSummary,
+    sanitizeFactKey,
+    normalizeDuration,
   } = helpers;
 
   function safeParse(json) {
@@ -188,6 +196,89 @@ console.log("💾 PlayerStorage loading...");
       const today = new Date().toISOString().split("T")[0];
       const dc = profile.dailyChallenge;
       return !dc.completed || dc.date !== today;
+    },
+
+    getPracticeStats(mode) {
+      const profile = this._read() || createDefaultProfile();
+      const practice = normalizePracticeStats(profile.practice);
+      if (mode && PRACTICE_MODES.includes(mode)) {
+        return { ...practice.modes[mode], facts: { ...practice.modes[mode].facts } };
+      }
+      return practice;
+    },
+
+    getPracticeSummary() {
+      const profile = this._read() || createDefaultProfile();
+      return buildPracticeSummary(profile.practice);
+    },
+
+    recordPracticeAnswer(options = {}) {
+      const mode = PRACTICE_MODES.includes(options.mode) ? options.mode : null;
+      if (!mode) return null;
+
+      const profile = this._read() || createDefaultProfile();
+      const practice = normalizePracticeStats(profile.practice);
+      const stats = practice.modes[mode];
+      const factKey = sanitizeFactKey(options.fact);
+      const isCorrect = Boolean(options.correct);
+      const responseMs = normalizeDuration(options.responseMs);
+      const now = Date.now();
+
+      stats.attempts += 1;
+      if (isCorrect) {
+        stats.correct += 1;
+        stats.currentStreak += 1;
+        stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak);
+      } else {
+        stats.currentStreak = 0;
+      }
+      stats.lastPlayed = now;
+
+      if (factKey) {
+        const fact = stats.facts[factKey] || createEmptyFactStats();
+        const previousCount = fact.attempts;
+        fact.attempts += 1;
+        if (isCorrect) fact.correct += 1;
+        fact.lastSeen = now;
+        fact.avgMs = Math.round(
+          (fact.avgMs * previousCount + responseMs) / fact.attempts,
+        );
+        stats.facts[factKey] = fact;
+      }
+
+      profile.practice = practice;
+      profile.updatedAt = now;
+      this._write(profile);
+      return this.getPracticeSummary().modes[mode];
+    },
+
+    recordPracticeSession(session = {}) {
+      const profile = this._read() || createDefaultProfile();
+      const practice = normalizePracticeStats(profile.practice);
+      const now = Date.now();
+      const normalized = normalizePracticeSession({
+        ...session,
+        startedAt: session.startedAt || now,
+        endedAt: session.endedAt || now,
+      });
+      if (!normalized) return null;
+
+      practice.sessions = [normalized, ...practice.sessions].slice(
+        0,
+        helpers.MAX_PRACTICE_SESSIONS,
+      );
+      profile.practice = practice;
+      profile.updatedAt = now;
+      this._write(profile);
+      return normalized;
+    },
+
+    resetPracticeStats() {
+      const profile = this._read() || createDefaultProfile();
+      profile.practice = createDefaultPracticeStats();
+      profile.updatedAt = Date.now();
+      this._write(profile);
+      return this.getPracticeSummary();
     },
 
     resetProfile() {

@@ -67,6 +67,20 @@
       "description": "Start master level",
       "url": "/game.html?level=master",
       "icons": [{ "src": "/src/assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Arithmetic Practice",
+      "short_name": "Practice",
+      "description": "Local addition, subtraction, multiplication and division drills",
+      "url": "/practice.html",
+      "icons": [{ "src": "/src/assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Practice Stats",
+      "short_name": "Stats",
+      "description": "Local practice progress and per-fact mastery",
+      "url": "/practice-stats.html",
+      "icons": [{ "src": "/src/assets/images/icon-192.png", "sizes": "192x192" }]
     }
   ],
   "related_applications": [],

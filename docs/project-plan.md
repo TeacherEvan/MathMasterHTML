@@ -18,7 +18,9 @@ All four files live at the repository root. The consolidation record inside each
 - Browser-native HTML/CSS/JavaScript; script-tag runtime with `window.*` globals and DOM events.
 - Active entrypoints in `src/pages/`; root HTML files are redirect-only entrypoints.
 - Tooling: npm, Playwright, ESLint, TypeScript typecheck, and the repo verify script (`src/tools/scripts/verify.js`).
-- Problem content is runtime JSON under `src/assets/problems/Assets/`.
+- Problem content is runtime JSON under `src/assets/problems/Assets/`; the three algebra game routes are Foundations (Beginner), Mixed Ops (Warrior), and Division (Master).
+- Early-learner Arithmetic missions live in `src/pages/arithmetic.html` (`mathmaster_arithmetic_progress_v1`).
+- Arithmetic drills live in `src/pages/practice.html`; local-only stats are rendered in `src/pages/practice-stats.html`, the welcome scoreboard, and the level-select cards. All practice data stays in `localStorage` under `mathmaster_player_profile_v1` (profile v5).
 - Node engine: `^24.0.0` (see `.nvmrc` and `package.json` `engines`).
 
 ## Key docs

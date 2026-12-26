@@ -7,6 +7,11 @@
     ANIMATE_DELAY_MS: 850,
   });
   const LEVELS = ["beginner", "warrior", "master"];
+  const PRACTICE_MODES_BY_LEVEL = {
+    beginner: ["add-sub"],
+    warrior: ["add-sub", "mul-div"],
+    master: ["mul-div"],
+  };
   const SCOREBOARD_STATS = [
     {
       className: "completion-stat",
@@ -81,6 +86,21 @@
     };
   }
 
+  function getPracticeAccuracy(levelName) {
+    const summary = window.PlayerStorage?.getPracticeSummary?.();
+    if (!summary) return null;
+    const modes = PRACTICE_MODES_BY_LEVEL[levelName] || [];
+    let attempts = 0;
+    let correct = 0;
+    modes.forEach((mode) => {
+      const stats = summary.modes?.[mode] || {};
+      attempts += Math.max(0, Number(stats.attempts) || 0);
+      correct += Math.max(0, Number(stats.correct) || 0);
+    });
+    if (!attempts) return null;
+    return Math.round((correct / attempts) * 100);
+  }
+
   function upsertStat(statsSection, className, label, value) {
     let stat = statsSection.querySelector(`.${className}`);
     if (!stat) {
@@ -131,6 +151,16 @@
               : formatScore(rawValueForStat);
           upsertStat(statsSection, className, label, formattedValue);
         });
+
+        const practiceAccuracy = getPracticeAccuracy(levelName);
+        if (practiceAccuracy !== null) {
+          upsertStat(
+            statsSection,
+            "practice-accuracy-stat",
+            "Practice accuracy",
+            `${practiceAccuracy}%`,
+          );
+        }
       }
 
       bar.style.transition = prefersReducedMotion()
@@ -150,7 +180,7 @@
 
   function resetProgress() {
     const confirmReset = confirm(
-      "Reset all local progress? This clears console slots, scoreboard data, and problem completion counts on this device.",
+      "Reset all local progress? This clears console slots, scoreboard data, problem completion counts, and arithmetic practice stats on this device.",
     );
 
     if (!confirmReset) return;

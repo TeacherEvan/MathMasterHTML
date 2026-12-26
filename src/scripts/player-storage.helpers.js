@@ -2,10 +2,14 @@
 console.log("💾 PlayerStorage helpers loading...");
 
 (function() {
-  const PROFILE_VERSION = 4;
+  const PROFILE_VERSION = 5;
   const LEVEL_KEYS = ["beginner", "warrior", "master"];
+  const PRACTICE_MODES = ["add-sub", "mul-div"];
   const RECENT_HISTORY_LIMIT = 25;
   const MAX_PLAYER_NAME_LENGTH = 18;
+  const MAX_PRACTICE_FACTS_PER_MODE = 400;
+  const MAX_PRACTICE_SESSIONS = 25;
+  const MAX_RESPONSE_MS = 10 * 60 * 1000;
 
   function createEmptyLevelStats() {
     return {
@@ -14,6 +18,31 @@ console.log("💾 PlayerStorage helpers loading...");
       lastProblemScore: 0,
       problemsCompleted: 0,
       lastPlayed: null,
+    };
+  }
+
+  function createEmptyFactStats() {
+    return { attempts: 0, correct: 0, lastSeen: null, avgMs: 0 };
+  }
+
+  function createEmptyPracticeModeStats() {
+    return {
+      attempts: 0,
+      correct: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      lastPlayed: null,
+      facts: {},
+    };
+  }
+
+  function createDefaultPracticeStats() {
+    return {
+      modes: {
+        "add-sub": createEmptyPracticeModeStats(),
+        "mul-div": createEmptyPracticeModeStats(),
+      },
+      sessions: [],
     };
   }
 
@@ -37,7 +66,141 @@ console.log("💾 PlayerStorage helpers loading...");
         completed: false,
         completedScore: 0,
       },
+      practice: createDefaultPracticeStats(),
       updatedAt: Date.now(),
+    };
+  }
+
+  function sanitizeFactKey(value) {
+    if (typeof value !== "string") return "";
+    return value
+      .replace(/\u2212/g, "-")
+      .replace(/[^0-9+\-×÷=]/g, "")
+      .slice(0, 16);
+  }
+
+  function normalizeCount(value) {
+    return Math.max(0, Number(value) || 0);
+  }
+
+  function normalizeTimestamp(value) {
+    return typeof value === "number" && Number.isFinite(value) && value > 0
+      ? value
+      : null;
+  }
+
+  function normalizeDuration(value) {
+    const ms = Number(value);
+    return Number.isFinite(ms) && ms > 0
+      ? Math.min(Math.round(ms), MAX_RESPONSE_MS)
+      : 0;
+  }
+
+  function normalizeFactStats(value) {
+    const source = value && typeof value === "object" ? value : {};
+    return {
+      attempts: normalizeCount(source.attempts),
+      correct: normalizeCount(source.correct),
+      lastSeen: normalizeTimestamp(source.lastSeen),
+      avgMs: normalizeDuration(source.avgMs),
+    };
+  }
+
+  function normalizePracticeModeStats(value) {
+    const source = value && typeof value === "object" ? value : {};
+    const rawFacts = source.facts && typeof source.facts === "object" ? source.facts : {};
+    const facts = {};
+    Object.keys(rawFacts)
+      .slice(0, MAX_PRACTICE_FACTS_PER_MODE)
+      .forEach((key) => {
+        const factKey = sanitizeFactKey(key);
+        if (factKey) {
+          facts[factKey] = normalizeFactStats(rawFacts[key]);
+        }
+      });
+
+    return {
+      ...createEmptyPracticeModeStats(),
+      attempts: normalizeCount(source.attempts),
+      correct: normalizeCount(source.correct),
+      currentStreak: normalizeCount(source.currentStreak),
+      bestStreak: normalizeCount(source.bestStreak),
+      lastPlayed: normalizeTimestamp(source.lastPlayed),
+      facts,
+    };
+  }
+
+  function normalizePracticeSession(value) {
+    const source = value && typeof value === "object" ? value : null;
+    if (!source || !PRACTICE_MODES.includes(source.mode)) return null;
+    const questions = normalizeCount(source.questions);
+    const startedAt = normalizeTimestamp(source.startedAt);
+    const endedAt = normalizeTimestamp(source.endedAt);
+    if (!questions || !startedAt || !endedAt) return null;
+
+    return {
+      mode: source.mode,
+      questions,
+      correct: Math.min(normalizeCount(source.correct), questions),
+      durationMs: normalizeDuration(source.durationMs),
+      startedAt,
+      endedAt,
+    };
+  }
+
+  function normalizePracticeStats(value) {
+    const source = value && typeof value === "object" ? value : {};
+    const rawModes = source.modes && typeof source.modes === "object" ? source.modes : {};
+    const modes = {};
+    PRACTICE_MODES.forEach((mode) => {
+      modes[mode] = normalizePracticeModeStats(rawModes[mode]);
+    });
+
+    const sessions = Array.isArray(source.sessions)
+      ? source.sessions
+          .map((entry) => normalizePracticeSession(entry))
+          .filter(Boolean)
+          .sort((a, b) => b.endedAt - a.endedAt)
+          .slice(0, MAX_PRACTICE_SESSIONS)
+      : [];
+
+    return { modes, sessions };
+  }
+
+  function buildPracticeSummary(practice) {
+    const stats = normalizePracticeStats(practice);
+    const modes = {};
+    let totalAttempts = 0;
+    let totalCorrect = 0;
+
+    PRACTICE_MODES.forEach((mode) => {
+      const modeStats = stats.modes[mode];
+      modes[mode] = {
+        attempts: modeStats.attempts,
+        correct: modeStats.correct,
+        accuracy: modeStats.attempts
+          ? Math.round((modeStats.correct / modeStats.attempts) * 100)
+          : 0,
+        bestStreak: modeStats.bestStreak,
+        currentStreak: modeStats.currentStreak,
+        lastPlayed: modeStats.lastPlayed,
+        factCount: Object.keys(modeStats.facts).length,
+      };
+      totalAttempts += modeStats.attempts;
+      totalCorrect += modeStats.correct;
+    });
+
+    return {
+      modes,
+      overall: {
+        attempts: totalAttempts,
+        correct: totalCorrect,
+        accuracy: totalAttempts
+          ? Math.round((totalCorrect / totalAttempts) * 100)
+          : 0,
+        sessions: stats.sessions.length,
+      },
+      sessions: stats.sessions,
     };
   }
 
@@ -175,6 +338,10 @@ console.log("💾 PlayerStorage helpers loading...");
       };
     }
 
+    // Practice stats are new in v5. Older profiles get empty, valid defaults
+    // without losing their existing scores, streak, or challenge history.
+    nextProfile.practice = normalizePracticeStats(sourceProfile.practice);
+
     nextProfile.updatedAt =
       typeof sourceProfile.updatedAt === "number"
         ? sourceProfile.updatedAt
@@ -187,12 +354,25 @@ console.log("💾 PlayerStorage helpers loading...");
     PROFILE_VERSION,
     RECENT_HISTORY_LIMIT,
     MAX_PLAYER_NAME_LENGTH,
+    MAX_PRACTICE_FACTS_PER_MODE,
+    MAX_PRACTICE_SESSIONS,
+    PRACTICE_MODES,
     createEmptyLevelStats,
+    createEmptyFactStats,
+    createEmptyPracticeModeStats,
+    createDefaultPracticeStats,
     createDefaultProfile,
     normalizePlayerName,
     normalizeLevelStats,
     normalizeRecentHistory,
     buildOverallSummary,
+    normalizeFactStats,
+    normalizePracticeModeStats,
+    normalizePracticeSession,
+    normalizePracticeStats,
+    buildPracticeSummary,
+    sanitizeFactKey,
+    normalizeDuration,
     migrateProfile,
   };
 

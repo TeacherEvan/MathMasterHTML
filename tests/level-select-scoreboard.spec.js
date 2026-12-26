@@ -160,7 +160,7 @@ test.describe("Level select scoreboard", () => {
 
     expect(storageState.consoleKey).toBeNull();
     expect(storageState.progressKey).toBeNull();
-    expect(storageState.profile?.version).toBe(3);
+    expect(storageState.profile?.version).toBe(5);
     expect(storageState.profile?.levels).toEqual({});
     expect(storageState.profile?.recentHistory).toEqual([]);
   });

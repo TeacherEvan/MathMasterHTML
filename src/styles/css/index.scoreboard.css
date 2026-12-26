@@ -325,6 +325,19 @@
   text-align: center;
 }
 
+.scoreboard-practice-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: #d7c38d;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+.scoreboard-practice-link:hover {
+  text-decoration: underline;
+}
+
 .scoreboard-name-input:focus-visible,
 .scoreboard-name-save:focus-visible,
 .scoreboard-close-button:focus-visible {
