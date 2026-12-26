@@ -5,8 +5,8 @@
 | **Audit Date** | 2026-12-26 |
 | **Audited Scope** | `src/pages/`, `src/scripts/`, `src/scripts/practice/`, `src/styles/css/`, `src/assets/problems/Assets/`, `service-worker.js`, `tests/`, `src/tools/scripts/verify/` (`343` pre / `344` post code files, `48,212` pre / `48,718` post effective LOC, `1,691` HTML LOC) |
 | **Tech Stack & Runtime** | Browser-native HTML/CSS/JS, script-tag driven (`window.*` globals + DOM events), no bundler; PWA Service Worker; Playwright `1.65`; ESLint `10`; TypeScript `7` (`checkJs`); Node `24+` |
-| **Pre/Post Audit SHA-256** | Pre-remediation (zero-mutation baseline `7e2e19a`): `70aae309b4a1cd66` / Post-remediation (`ffb60f0`): `9aeefe6c18cb06fe` (full 64-char hashes in `/tmp/mm_audit_{pre,post}.json`) |
-| **Deterministic Health Score** | **Before: `84 / 100` (`MODERATE`)** (`D_raw = 68`, `P_test = 6.75`, `M_kill = 55.0%`) → **After: `95 / 100` (`LOW`)** (`D_raw = 8`, `P_test = 3.375`, `M_kill = 77.5%`) |
+| **Pre/Post Audit SHA-256** | Pre-remediation (zero-mutation baseline `7e2e19a`): `70aae309b4a1cd66` / Post-remediation (`ffb60f0`): `9aeefe6c18cb06fee50fd59d8bc7b511fe633ff0287a75e1060b31f775b9c442` (full post-remediation hash recorded in companion SARIF `invocations[0].properties.tree_integrity_sha256`) |
+| **Deterministic Health Score** | **Before: `83 / 100` (`MODERATE`)** (`D_raw = 68`, `P_test = 7.125`, `M_kill = 52.5%`, `21/40`) → **After: `98 / 100` (`LOW`)** (`D_raw = 4`, `P_test = 1.875`, `M_kill = 87.5%`, `35/40`) |
 | **Vibe-Debt Risk Level** | **Before: `MODERATE`** → **After: `LOW`** |
 
 > Companion SARIF 2.1.0 artifact: [`mathmasterhtml-surgical-audit-2026-12-26.sarif`](mathmasterhtml-surgical-audit-2026-12-26.sarif).
@@ -14,14 +14,14 @@
 
 ## 1. Executive Architecture & Vibe-Debt Triage
 
-MathMasterHTML is a multi-page, browser-native educational game combining three tracks: the symbol-rain Algebra game (`beginner`, `warrior`, `master`), the early-learner Arithmetic missions (`arithmetic.html`), and the newly salvaged local Arithmetic Practice drills + stats dashboard (`practice.html`, `practice-stats.html`, profile v5). The baseline audit at `7e2e19a` found **0 P0 defects**, **5 P1 defects**, **8 P2 defects**, and **4 P3 defects**. The highest-impact failure modes were (1) full-viewport `body.style.background` repaints with racing untracked timers in the core answer handler, (2) silent per-fact eviction because `MAX_PRACTICE_FACTS_PER_MODE` (`400`) was smaller than the `add-sub` `integers` deck (`590` unique facts), (3) a null dereference before the null guard in `SettingsDialog.mount()`, (4) uncaught `localStorage` access in `AchievementSystem` and `FirstWinCelebration`, and (5) offline precache gaps where `arithmetic.html` and `life-stats.html` were absent from `service-worker.js` `STATIC_ASSETS` / `ACTIVE_RUNTIME_PAGES`. Remediation fixed all 5 P1 findings, 6 of 8 P2 findings, and 2 of 4 P3 findings with Node regression tests (`audit-regressions.test.js` + `practice-stats.test.js`), moving the health score from **`84 / 100` (`MODERATE`)** to **`95 / 100` (`LOW`)**.
+MathMasterHTML is a multi-page, browser-native educational game combining three tracks: the symbol-rain Algebra game (`beginner`, `warrior`, `master`), the early-learner Arithmetic missions (`arithmetic.html`), and the newly salvaged local Arithmetic Practice drills + stats dashboard (`practice.html`, `practice-stats.html`, profile v5). The baseline audit at `7e2e19a` found **0 P0 defects**, **5 P1 defects**, **8 P2 defects** (`P2-2`–`P2-9`; `P2-1` was a verified false positive and excluded from defect totals), and **4 P3 defects** (`P3-1`–`P3-4`). The highest-impact failure modes were (1) full-viewport `body.style.background` repaints with racing untracked timers in the core answer handler, (2) silent per-fact eviction because `MAX_PRACTICE_FACTS_PER_MODE` (`400`) was smaller than the `add-sub` `integers` deck (`590` unique facts), (3) a null dereference before the null guard in `SettingsDialog.mount()`, (4) uncaught `localStorage` access in `AchievementSystem` and `FirstWinCelebration`, and (5) offline precache gaps where `arithmetic.html` and `life-stats.html` were absent from `service-worker.js` `STATIC_ASSETS` / `ACTIVE_RUNTIME_PAGES`. Remediation fixed all 5 P1 findings, 7 of 8 P2 findings (`P2-2` open), and 3 of 4 P3 findings (`P3-3` open) with Node regression tests (`audit-regressions.test.js` + `practice-stats.test.js`), moving the health score from **`83 / 100` (`MODERATE`)** to **`98 / 100` (`LOW`)**.
 
 | Severity Tier | Before | After | Deduction Weight | Primary Failure Domains |
 | :--- | :--- | :--- | :--- | :--- |
 | **P0 — Critical (Crash / Data Loss / Security / Leak)** | `0` | `0` | `-18 pts ea` | None found |
 | **P1 — High (Frame-Budget / Race / Logic Bug)** | `5` | `0` | `-8 pts ea` | Full-viewport repaint/timer races, practice fact cap eviction, null deref, throwing storage, SW precache drift |
-| **P2 — Medium (God File / Split-Brain State / Debt)** | `8` | `2` | `-3 pts ea` | Transform clobber, `innerHTML` sinks, missing `pagehide` teardowns, CSV formula escape, typecheck coverage, dead-export triage (2 open: broad page-listener teardown + God-file decomposition) |
-| **P3 — Low (Magic Constants / DX / Portability)** | `4` | `2` | `-1 pt ea` | Ignored CSP `frame-ancestors`, unused helper warning, `aria-hidden` on brand wrapper, redirect specs (2 open: dev-only `npm audit` transitive advisories + remaining `magic timeout` literals) |
+| **P2 — Medium (God File / Split-Brain State / Debt)** | `8` | `1` | `-3 pts ea` | Transform clobber, `innerHTML` sinks, missing `pagehide` teardowns, CSV formula escape, typecheck coverage, empty-submit penalty (`P2-1` dead-export sweep excluded as verified false positive; 1 open: `P2-2` God-file decomposition) |
+| **P3 — Low (Magic Constants / DX / Portability)** | `4` | `1` | `-1 pt ea` | Ignored CSP `frame-ancestors`, unused helper warning, `aria-hidden` on brand wrapper, redirect specs (1 open: `P3-3` dev-only `npm audit` transitive advisories + remaining magic timeout literals) |
 
 ### High-Risk File Telemetry Hotspots
 
@@ -84,7 +84,7 @@ MathMasterHTML is a multi-page, browser-native educational game combining three 
   - **Surgical Fix (Applied in `ffb60f0`):** Wrapped storage calls in `try/catch` with `console.warn`, tracked `dismissTimerId`, cleaned up backdrop click listener, and respected `user-reduced-motion`. Covered by `audit-regressions.test.js` (`P1-4`).
 - **[P1-5] Service Worker offline precache missing Arithmetic and Life Stats routes** — `service-worker.js`, `src/pages/arithmetic.html:110`
   - **Root Cause Mechanism:** `ACTIVE_RUNTIME_PAGES` and `STATIC_ASSETS` omitted `/arithmetic.html`, `/src/pages/arithmetic.html`, `arithmetic.css`, `mode-select.css`, `arithmetic-engine.js`, `arithmetic-page.js`, `/life-stats.html`, and `/src/pages/life-stats.html`. `arithmetic.html` also loaded unversioned `service-worker-register.js`.
-  - **Surgical Fix (Applied in `ffb60f0`):** Added all missing routes and assets to `service-worker.js` (`118` `STATIC_ASSETS` entries verified) and aligned every page's `?v=` query string to `BUILD_VERSION`. Covered by `audit-regressions.test.js` (`P1-5`).
+  - **Surgical Fix (Applied in `ffb60f0`):** Added all missing routes and assets to `service-worker.js` (`118` `STATIC_ASSETS` entries at `ffb60f0`; `120` at branch HEAD after `0a25247` added `practice-progression.js` and `algebra-progression.js`) and aligned every page's `service-worker-register.js?v=` query string to `BUILD_VERSION`. Covered by `audit-regressions.test.js` (`P1-5`).
 
 ### Lens 8 — Type Systems, Schema & Contracts
 - **[P2-7] New Arithmetic & Practice modules excluded from `tsconfig.typecheck.json`** — `tsconfig.typecheck.json`
@@ -106,8 +106,8 @@ MathMasterHTML is a multi-page, browser-native educational game combining three 
 
 ## 3. Existing Test Suite Comparison & Mutation Truth Table
 
-- **Test-to-Code File Ratio:** `98 / 238` browser specs vs src+sw modules (`+ 12` Node tooling test files under `src/tools/scripts/`)
-- **Estimated Mutation Kill Score (`M_kill`):** Before: **`55.0%`** (`22/40` mutants across 10 audited critical modules) → After: **`77.5%`** (`31/40` mutants killed)
+- **Test-to-Code File Ratio:** `98 / 238` browser specs vs src+sw modules (`+ 12` Node tooling test files at `ffb60f0`; `14` at branch HEAD under `src/tools/scripts/verify/checks/`)
+- **Estimated Mutation Kill Score (`M_kill`):** Before: **`52.5%`** (`21/40` mutants across 10 audited critical modules) → After: **`87.5%`** (`35/40` mutants killed)
 
 | Implementation Module | Critical Functions / Branches | Paired Test File | Pathologies Detected | Mutants Killed (`M1–M4`) | High-Priority Missing Assertions |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -118,25 +118,41 @@ MathMasterHTML is a multi-page, browser-native educational game combining three 
 | `src/scripts/first-win-celebration.js` | `hasSeenFirstWin`, `markFirstWinSeen` | `audit-regressions.test.js` (new) | Was unpaired | `1/4 → 3/4` | confetti reduced-motion DOM assertion |
 | `service-worker.js` | `STATIC_ASSETS`, `BUILD_VERSION` | `audit-regressions.test.js` (new) | Was checking hardcoded version | `2/4 → 4/4` | — |
 | `src/scripts/utils-combo.ui.js` | `updateDisplay` | `audit-regressions.test.js` (new) | Was unpaired | `1/4 → 3/4` | — |
-| `src/scripts/practice/practice-problems.js` | `buildDeck`, `createSession`, `checkAnswer` | `practice-problems.test.js` | None | `4/4` | — |
-| `src/scripts/arithmetic-engine.js` | `generateQuestion`, `createSession` | `tests/unit/arithmetic-engine.spec.js` | None | `4/4` | — |
+| `src/scripts/practice/practice-problems.js` | `buildDeck`, `createSession`, `checkAnswer` | `practice-problems.test.js` | None | `4/4 → 4/4` | — |
+| `src/scripts/arithmetic-engine.js` | `generateQuestion`, `createSession` | `tests/unit/arithmetic-engine.spec.js` | None | `4/4 → 4/4` | — |
 | `src/scripts/practice/practice-stats-page.js` | `render`, `exportCsv`, `handleTabKeydown` | `tests/practice-stats.spec.js` | Export download content untested | `3/4 → 3/4` | CSV formula neutralization unit test |
+| **Total (10 modules)** | — | — | — | **`21/40 → 35/40`** | `52.5% → 87.5%` |
 
 ## 4. Surgical Refactoring Blueprints
 
 ### Refactor R1: Compositor-only transient feedback overlays (`applied`)
 Replaced `document.body.style.background = radial-gradient(...)` with `body.feedback-glow::after` / `body.incorrect-flash::after` using `opacity` transitions and tracked `feedbackTimers` handles keyed by `FEEDBACK_TIMING` constants. Eliminates full-viewport background repaints on every answer and makes rapid consecutive answers deterministic.
 
-### Refactor R2: Single-source-of-truth Service Worker version enforcement (`applied`)
-`service-worker.js` owns `BUILD_VERSION`; `audit-regressions.test.js` (`P1-5`) enforces parity between every `src/pages/*.html` query string and `STATIC_ASSETS`, preventing silent precache drift after future cache-busts.
+### Refactor R2: Service Worker precache & version guard (`applied`)
+`service-worker.js` owns `BUILD_VERSION`; at `ffb60f0`, `audit-regressions.test.js` (`P1-5`) enforced `STATIC_ASSETS` membership for every `src/pages/*.html` page and parity for each page's `service-worker-register.js?v=` tag (not every legacy `?v=` tag across the repo). Follow-up commit `cde9472` expanded the check to also verify `src/scripts/build-version.js` `BUILD_VERSION`, `src/scripts/game.js` `GAME_MODULE_VERSION`, each page's `build-version.js?v=` tag, and `game-effects.css?v=` in `src/pages/game.html`.
 
 ## 5. Phased Execution Status
 
 1. **Phase 1 — Containment & Safety Lock (`P0/P1` Fixes):** All `5/5` P1 defects remediated with regression tests (`ffb60f0`).
-2. **Phase 2 — Security, A11y, Typecheck & Hygiene (`P2/P3`):** `6/8` P2 and `2/4` P3 remediated (`ffb60f0`).
+2. **Phase 2 — Security, A11y, Typecheck & Hygiene (`P2/P3`):** `7/8` P2 and `3/4` P3 remediated (`ffb60f0`; `P2-1` was a verified false positive).
 3. **Phase 3 — Remaining Follow-ups (Deferred):** God-file decomposition (`worm-powerups.ui.js`, `display-manager.js`, `symbol-rain-controller.js`), remaining inline timeout literals in `game-effects.js`, and dev-only transitive dependency bumps.
 
-**Verification Gates (`ffb60f0`):**
+**Verification Gates (`ffb60f0` baseline / branch HEAD):**
 - `npm run lint` → `0` errors, `0` warnings
 - `npm run typecheck` → `0` errors (now covering `arithmetic-*` and `practice/**/*.js`)
-- `npm run verify` → `8/8` checks passed (`118` `STATIC_ASSETS` entries, `12/12` tooling test files)
+- `npm run verify` → `8/8` checks passed (`118` `STATIC_ASSETS` / `12` tooling test files at `ffb60f0`; `120` `STATIC_ASSETS` / `14` tooling test files at branch HEAD)
+
+## 6. Addendum (Post-Review Fixes, commit `cde9472`)
+
+This report documents the baseline remediation snapshot from `7e2e19a` to `ffb60f0` and **predates** three subsequent feature/style commits on `feat/revamp-2026-12-26`: `8c72690` (tactile theme skin), `0a25247` (progressive practice unlocks, XP/rank, adaptive difficulty, and visible algebra progression), and `5869aba` (level-select footer button bindings + `settings-storage.spec.js` v3 sync).
+
+A second-opinion review of branch tip `5869aba` identified 12 findings (3 P1, 6 P2, 3 P3). Commit `cde9472` resolved findings 1–11 with regression tests:
+- Preserved `.progress-fill` `scaleX()` transforms under `prefers-reduced-motion: reduce`.
+- Restored non-zero height for `.progress-bar` on `practice.html`.
+- Fixed the `ConsoleManager` progression banner off-by-one on `problemCompleted` via `playerProfileUpdated` and a microtask refresh, and moved `.console-progression-banner` CSS into `console.css`.
+- Replaced `body.feedback-glow::after` / `body.incorrect-flash::after` with a dedicated `#answer-feedback-overlay` element so Cosmic Console mode no longer masks answer feedback.
+- Made `scoreFactDifficulty` tier-aware (populating Band 2 on `within-10`), cleared stale `#practice-adaptive-note` banners, switched `#practice-answer` `inputmode` to `"text"` on the `integers` tier, added a non-adaptive session fallback in `practice-page.js`, and applied combo multipliers inside `calculateAnswerXp`.
+- Synced `build-version.js`, `GAME_MODULE_VERSION`, `game-effects.css?v=`, and `build-version.js?v=` tags to `20261226-revamp-1` and merged legacy `mathmaster_problems_<level>` counts into level-select progression cues.
+- Added `test.setTimeout(60000)` to the 10-question practice loops in `tests/practice-page.spec.js` and `tests/practice-progression.spec.js`, and scoped `Back` button locators in `tests/level-select-interactions.spec.js` to `#back-button-top`.
+
+Finding 12 (report inaccuracies above) is reconciled in this documentation update.
