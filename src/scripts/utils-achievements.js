@@ -42,14 +42,24 @@ const AchievementSystem = {
    * @private
    */
   _loadProgress() {
-    const saved = localStorage.getItem("mathmaster_achievements");
+    let saved;
+    try {
+      saved = localStorage.getItem("mathmaster_achievements");
+    } catch (e) {
+      console.warn("Achievement storage unavailable:", e?.message || e);
+      return;
+    }
     if (saved) {
       try {
         const data = JSON.parse(saved);
-        this._unlocked = new Set(data.unlocked || []);
-        this._stats = { ...this._stats, ...data.stats };
+        if (data && typeof data === "object") {
+          this._unlocked = new Set(Array.isArray(data.unlocked) ? data.unlocked : []);
+          if (data.stats && typeof data.stats === "object") {
+            this._stats = { ...this._stats, ...data.stats };
+          }
+        }
       } catch (e) {
-        console.error("Failed to load achievements:", e);
+        console.warn("Failed to parse achievements; starting fresh:", e?.message || e);
       }
     }
   },
@@ -63,7 +73,11 @@ const AchievementSystem = {
       unlocked: Array.from(this._unlocked),
       stats: this._stats,
     };
-    localStorage.setItem("mathmaster_achievements", JSON.stringify(data));
+    try {
+      localStorage.setItem("mathmaster_achievements", JSON.stringify(data));
+    } catch (e) {
+      console.warn("Failed to persist achievements:", e?.message || e);
+    }
   },
 
   /**

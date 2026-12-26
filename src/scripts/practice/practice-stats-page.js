@@ -134,7 +134,9 @@
     renderFacts(window.PlayerStorage.getPracticeStats(activeMode));
     renderSessions(summary.sessions);
     elements.tabs.forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab.dataset.mode === activeMode));
+      const isSelected = tab.dataset.mode === activeMode;
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
     });
   }
 
@@ -147,7 +149,16 @@
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function sanitizeCsvCell(value) {
+    const text = String(value ?? "");
+    const neutralized =
+      /^[=+\-@\t\r]/.test(text) && !/^-?\d+(?:\.\d+)?$/.test(text)
+        ? `'${text}`
+        : text;
+    return `"${neutralized.replaceAll('"', '""')}"`;
   }
 
   function exportJson() {
@@ -175,7 +186,7 @@
       });
     });
     const csv = rows
-      .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+      .map((row) => row.map(sanitizeCsvCell).join(","))
       .join("\n");
     download("mathmaster-practice-facts.csv", csv, "text/csv");
   }
@@ -184,6 +195,31 @@
     if (!window.confirm("Clear local practice stats on this device?")) return;
     window.PlayerStorage.resetPracticeStats();
     render();
+  }
+
+  function handleTabKeydown(event) {
+    const tabs = elements.tabs;
+    if (!tabs.length) return;
+    const currentIndex = tabs.findIndex((tab) => tab === event.currentTarget);
+    if (currentIndex === -1) return;
+
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    activeMode = nextTab.dataset.mode;
+    render();
+    nextTab.focus();
   }
 
   function init() {
@@ -195,10 +231,11 @@
         activeMode = tab.dataset.mode;
         render();
       });
+      tab.addEventListener("keydown", handleTabKeydown);
     });
-    elements.exportJson.addEventListener("click", exportJson);
-    elements.exportCsv.addEventListener("click", exportCsv);
-    elements.clear.addEventListener("click", clearStats);
+    elements.exportJson?.addEventListener("click", exportJson);
+    elements.exportCsv?.addEventListener("click", exportCsv);
+    elements.clear?.addEventListener("click", clearStats);
     render();
   }
 

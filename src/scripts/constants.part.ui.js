@@ -70,6 +70,12 @@
       EXPLOSION_DURATION: 600, // ms
     },
 
+    FEEDBACK_TIMING: {
+      GLOW_MS: 300, // ms
+      SCREEN_EFFECT_MS: 500, // ms
+      INCORRECT_FLASH_MS: 400, // ms
+    },
+
     // ========================================
     // COLOR SCHEME
     // ========================================

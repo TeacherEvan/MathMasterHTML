@@ -9,6 +9,8 @@ console.log("🔗 Combo UI Loading...");
 const ComboUI = {
   /** @type {HTMLElement|null} */
   _displayElement: null,
+  /** @type {number|null} */
+  _pulseTimer: null,
 
   /**
    * Update combo display with current state
@@ -21,26 +23,37 @@ const ComboUI = {
       this._createDisplay();
     }
 
+    if (this._pulseTimer !== null) {
+      clearTimeout(this._pulseTimer);
+      this._pulseTimer = null;
+    }
+
     if (combo > 0) {
-      this._displayElement.innerHTML = `
-                <div class="combo-count" style="color: ${
-                  feedback.color
-                }">${combo}x</div>
-                ${
-                  feedback.message
-                    ? `<div class="combo-message">${feedback.message}</div>`
-                    : ""
-                }
-            `;
+      const countEl = document.createElement("div");
+      countEl.className = "combo-count";
+      countEl.style.color = feedback?.color || "#00ff00";
+      countEl.textContent = `${combo}x`;
+
+      const children = [countEl];
+      if (feedback?.message) {
+        const messageEl = document.createElement("div");
+        messageEl.className = "combo-message";
+        messageEl.textContent = String(feedback.message);
+        children.push(messageEl);
+      }
+
+      this._displayElement.replaceChildren(...children);
       this._displayElement.style.display = "block";
-      this._displayElement.style.transform = "scale(1.2)";
-      setTimeout(() => {
+      this._displayElement.style.transform = "translateX(-50%) scale(1.2)";
+      this._pulseTimer = setTimeout(() => {
+        this._pulseTimer = null;
         if (this._displayElement) {
-          this._displayElement.style.transform = "scale(1)";
+          this._displayElement.style.transform = "translateX(-50%) scale(1)";
         }
       }, 100);
     } else {
       this._displayElement.style.display = "none";
+      this._displayElement.style.transform = "translateX(-50%) scale(1)";
     }
   },
 

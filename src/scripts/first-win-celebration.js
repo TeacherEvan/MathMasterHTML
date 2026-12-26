@@ -4,47 +4,76 @@ console.log("🎉 FirstWinCelebration loading...");
 (function() {
   const STORAGE_KEY = "mathmaster_first_win_v1";
 
+  let dismissTimerId = null;
+
   function hasSeenFirstWin() {
-    return localStorage.getItem(STORAGE_KEY) === "true";
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    } catch (error) {
+      console.warn("First-win storage read unavailable:", error?.message || error);
+      return false;
+    }
   }
 
   function markFirstWinSeen() {
-    localStorage.setItem(STORAGE_KEY, "true");
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch (error) {
+      console.warn("First-win storage write unavailable:", error?.message || error);
+    }
+  }
+
+  function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (typeof text === "string") el.textContent = text;
+    return el;
   }
 
   function createCelebrationModal() {
-    const modal = document.createElement("div");
+    const modal = makeEl("div", "first-win-modal modal-overlay");
     modal.id = "first-win-modal";
-    modal.className = "first-win-modal modal-overlay";
     modal.style.display = "none";
     modal.setAttribute("aria-hidden", "true");
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-labelledby", "first-win-title");
 
-    modal.innerHTML = `
-      <div class="first-win-content modal-content" role="document">
-        <div class="first-win-emoji" aria-hidden="true">🎉</div>
-        <h2 id="first-win-title">First Equation Solved!</h2>
-        <p class="first-win-message">
-          You've unlocked your first chain. The symbols are responding.
-        </p>
-        <div class="first-win-stats">
-          <div class="first-win-stat">
-            <span class="first-win-stat-value" id="first-win-score">0</span>
-            <span class="first-win-stat-label">Score</span>
-          </div>
-          <div class="first-win-stat">
-            <span class="first-win-stat-value" id="first-win-time">0s</span>
-            <span class="first-win-stat-label">Time</span>
-          </div>
-        </div>
-        <button id="first-win-continue" class="first-win-button" type="button">
-          Continue Calibration
-        </button>
-      </div>
-    `;
+    const content = makeEl("div", "first-win-content modal-content");
+    content.setAttribute("role", "document");
 
+    const emoji = makeEl("div", "first-win-emoji", "🎉");
+    emoji.setAttribute("aria-hidden", "true");
+
+    const title = makeEl("h2", "", "First Equation Solved!");
+    title.id = "first-win-title";
+
+    const message = makeEl(
+      "p",
+      "first-win-message",
+      "You've unlocked your first chain. The symbols are responding.",
+    );
+
+    const stats = makeEl("div", "first-win-stats");
+
+    const scoreStat = makeEl("div", "first-win-stat");
+    const scoreValue = makeEl("span", "first-win-stat-value", "0");
+    scoreValue.id = "first-win-score";
+    scoreStat.append(scoreValue, makeEl("span", "first-win-stat-label", "Score"));
+
+    const timeStat = makeEl("div", "first-win-stat");
+    const timeValue = makeEl("span", "first-win-stat-value", "0s");
+    timeValue.id = "first-win-time";
+    timeStat.append(timeValue, makeEl("span", "first-win-stat-label", "Time"));
+
+    stats.append(scoreStat, timeStat);
+
+    const continueBtn = makeEl("button", "first-win-button", "Continue Calibration");
+    continueBtn.id = "first-win-continue";
+    continueBtn.type = "button";
+
+    content.append(emoji, title, message, stats, continueBtn);
+    modal.appendChild(content);
     document.body.appendChild(modal);
     return modal;
   }
@@ -82,9 +111,17 @@ console.log("🎉 FirstWinCelebration loading...");
 
     // Auto-dismiss after 5 seconds or on button click
     let dismissed = false;
+    const onBackdropClick = (e) => {
+      if (e.target === modal) dismiss();
+    };
     function dismiss() {
       if (dismissed) return;
       dismissed = true;
+      if (dismissTimerId !== null) {
+        clearTimeout(dismissTimerId);
+        dismissTimerId = null;
+      }
+      modal?.removeEventListener("click", onBackdropClick);
       modal.style.display = "none";
       modal.setAttribute("aria-hidden", "true");
       markFirstWinSeen();
@@ -94,15 +131,18 @@ console.log("🎉 FirstWinCelebration loading...");
     }
 
     continueBtn?.addEventListener("click", dismiss, { once: true });
-    modal?.addEventListener("click", (e) => {
-      if (e.target === modal) dismiss();
-    });
+    modal?.addEventListener("click", onBackdropClick);
 
-    setTimeout(dismiss, 5000);
+    if (dismissTimerId !== null) {
+      clearTimeout(dismissTimerId);
+    }
+    dismissTimerId = setTimeout(dismiss, 5000);
   }
 
   function spawnConfetti() {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ||
+      document.body?.classList?.contains("user-reduced-motion");
     if (reducedMotion) return;
 
     const colors = ["#00ff00", "#00bfff", "#ff00ff", "#ffb347", "#e96bff"];

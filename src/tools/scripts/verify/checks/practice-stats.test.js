@@ -123,3 +123,29 @@ test("malformed practice data cannot break the summary", () => {
   assert.equal(summary.modes["add-sub"].attempts, 0);
   assert.equal(summary.sessions.length, 0);
 });
+
+test("all 590 distinct add-sub facts survive normalization without silent eviction", () => {
+  const facts = {};
+  let count = 0;
+  for (let left = 1; left <= 20; left += 1) {
+    for (let right = 1; right <= 20; right += 1) {
+      if (left + right <= 20) {
+        facts[`${left}+${right}`] = { attempts: 1, correct: 1, lastSeen: 1000 + count, avgMs: 500 };
+        count += 1;
+      }
+      facts[`${left}-${right}`] = { attempts: 1, correct: 1, lastSeen: 1000 + count, avgMs: 500 };
+      count += 1;
+    }
+  }
+  assert.equal(count, 590);
+
+  const { storage } = loadRuntime({
+    version: 5,
+    practice: {
+      modes: { "add-sub": { attempts: count, correct: count, facts } },
+      sessions: [],
+    },
+  });
+  const summary = storage.getPracticeSummary();
+  assert.equal(summary.modes["add-sub"].factCount, 590);
+});

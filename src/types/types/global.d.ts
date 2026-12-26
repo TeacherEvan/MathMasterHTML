@@ -80,6 +80,11 @@ declare global {
     LifeStatsMenu?: any;
     LifeStatsControls?: any;
     LifeStatsRender?: any;
+    ArithmeticEngine?: any;
+    ArithmeticPage?: any;
+    PracticeProblems?: any;
+    PracticePage?: any;
+    PracticeStatsPage?: any;
   }
 
   interface ScreenOrientation {

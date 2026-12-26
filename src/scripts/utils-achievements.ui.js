@@ -7,11 +7,25 @@ console.log("🏆 Achievement UI Loading...");
  * Separated from AchievementSystem logic for single-responsibility
  */
 const AchievementUI = {
+  /** @type {number|null} */
+  _exitTimer: null,
+  /** @type {number|null} */
+  _removeTimer: null,
+
   /**
    * Show achievement unlock popup with slide-in/slide-out animation
    * @param {Object} achievement - Achievement object with icon, name, description
    */
   showAchievementPopup(achievement) {
+    if (this._exitTimer !== null) {
+      clearTimeout(this._exitTimer);
+      this._exitTimer = null;
+    }
+    if (this._removeTimer !== null) {
+      clearTimeout(this._removeTimer);
+      this._removeTimer = null;
+    }
+
     document
       .querySelectorAll(".achievement-popup")
       .forEach((existingPopup) => existingPopup.remove());
@@ -20,14 +34,29 @@ const AchievementUI = {
     popup.className = "achievement-popup";
     popup.setAttribute("role", "status");
     popup.setAttribute("aria-live", "polite");
-    popup.innerHTML = `
-            <div class="achievement-icon">${achievement.icon}</div>
-            <div class="achievement-info">
-                <div class="achievement-title">Achievement Unlocked!</div>
-                <div class="achievement-name">${achievement.name}</div>
-                <div class="achievement-desc">${achievement.description}</div>
-            </div>
-        `;
+
+    const icon = document.createElement("div");
+    icon.className = "achievement-icon";
+    icon.textContent = String(achievement?.icon ?? "🏆");
+
+    const info = document.createElement("div");
+    info.className = "achievement-info";
+
+    const title = document.createElement("div");
+    title.className = "achievement-title";
+    title.textContent = "Achievement Unlocked!";
+
+    const name = document.createElement("div");
+    name.className = "achievement-name";
+    name.textContent = String(achievement?.name ?? "");
+
+    const desc = document.createElement("div");
+    desc.className = "achievement-desc";
+    desc.textContent = String(achievement?.description ?? "");
+
+    info.append(title, name, desc);
+    popup.append(icon, info);
+
     const panelC = document.getElementById("panel-c");
     const announcementLayer = document.getElementById("panel-c-announcements");
     if (panelC) {
@@ -36,11 +65,15 @@ const AchievementUI = {
       document.body.appendChild(popup);
     }
 
-    window.setTimeout(() => {
+    this._exitTimer = window.setTimeout(() => {
+      this._exitTimer = null;
       popup.classList.add("is-exiting");
     }, 3000);
 
-    window.setTimeout(() => popup.remove(), 8000);
+    this._removeTimer = window.setTimeout(() => {
+      this._removeTimer = null;
+      popup.remove();
+    }, 8000);
   },
 };
 

@@ -37,10 +37,6 @@
     };
   }
 
-  function pickInt(random, min, max) {
-    return min + Math.floor(random() * (max - min + 1));
-  }
-
   function shuffle(items, random) {
     const shuffled = items.slice();
     for (let index = shuffled.length - 1; index > 0; index -= 1) {

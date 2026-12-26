@@ -7,7 +7,7 @@ console.log("💾 PlayerStorage helpers loading...");
   const PRACTICE_MODES = ["add-sub", "mul-div"];
   const RECENT_HISTORY_LIMIT = 25;
   const MAX_PLAYER_NAME_LENGTH = 18;
-  const MAX_PRACTICE_FACTS_PER_MODE = 400;
+  const MAX_PRACTICE_FACTS_PER_MODE = 650;
   const MAX_PRACTICE_SESSIONS = 25;
   const MAX_RESPONSE_MS = 10 * 60 * 1000;
 
@@ -111,12 +111,16 @@ console.log("💾 PlayerStorage helpers loading...");
     const rawFacts = source.facts && typeof source.facts === "object" ? source.facts : {};
     const facts = {};
     Object.keys(rawFacts)
+      .map((key) => ({
+        key,
+        factKey: sanitizeFactKey(key),
+        entry: normalizeFactStats(rawFacts[key]),
+      }))
+      .filter((item) => item.factKey)
+      .sort((a, b) => (b.entry.lastSeen || 0) - (a.entry.lastSeen || 0))
       .slice(0, MAX_PRACTICE_FACTS_PER_MODE)
-      .forEach((key) => {
-        const factKey = sanitizeFactKey(key);
-        if (factKey) {
-          facts[factKey] = normalizeFactStats(rawFacts[key]);
-        }
+      .forEach((item) => {
+        facts[item.factKey] = item.entry;
       });
 
     return {

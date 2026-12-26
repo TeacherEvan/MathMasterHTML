@@ -207,7 +207,39 @@
   animation: pulse 2s ease-in-out infinite;
 }
 
+/* Compositor-only transient feedback overlays (replaces body.style.background repaint) */
+body.feedback-glow::after,
+body.incorrect-flash::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 1;
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.feedback-glow::after {
+  background: radial-gradient(
+    circle,
+    rgba(0, 255, 160, var(--feedback-glow-alpha, 0.3)),
+    transparent 70%
+  );
+}
+
+body.incorrect-flash::after {
+  background: radial-gradient(
+    circle,
+    rgba(255, 68, 68, 0.28),
+    transparent 72%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
+  body.feedback-glow::after,
+  body.incorrect-flash::after {
+    transition: none !important;
+  }
   .problem-text,
   .solution-step,
   .solution-symbol,

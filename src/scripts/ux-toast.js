@@ -36,12 +36,15 @@
       toast.setAttribute("role", "alert");
       toast.setAttribute("aria-live", "polite");
 
-      const icon = this.getIconForType(type);
-      const safeMessage = window.DomSanitizer.escapeHTML(message);
-      toast.innerHTML = `
-            <span class="toast-icon">${icon}</span>
-            <span class="toast-message">${safeMessage}</span>
-        `;
+      const iconEl = document.createElement("span");
+      iconEl.className = "toast-icon";
+      iconEl.textContent = this.getIconForType(type);
+
+      const messageEl = document.createElement("span");
+      messageEl.className = "toast-message";
+      messageEl.textContent = String(message ?? "");
+
+      toast.append(iconEl, messageEl);
 
       toast.addEventListener("click", () => this.dismiss(toast));
 
@@ -80,7 +83,7 @@
       document.body.appendChild(announcement);
 
       setTimeout(() => {
-        document.body.removeChild(announcement);
+        announcement.remove();
       }, 1000);
     }
 

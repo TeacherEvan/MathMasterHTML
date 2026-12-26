@@ -250,14 +250,19 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
 
     const shell = document.getElementById(shellId);
     const dialog = document.getElementById(dialogId);
+    if (!shell || !dialog) {
+      return null;
+    }
+
+    if (shell.dataset.settingsMounted === "true") {
+      return null;
+    }
+    shell.dataset.settingsMounted = "true";
+
     const openButton =
       openButtonSelector ? document.querySelector(openButtonSelector) : null;
     const closeButton = shell.querySelector(closeButtonSelector);
     const backdrop = shell.querySelector(backdropSelector);
-
-    if (!shell || !dialog) {
-      return null;
-    }
 
     if (shell.hidden === undefined || shell.hidden === true) {
       shell.hidden = true;
@@ -266,6 +271,13 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
 
     currentShell = shell;
     currentIdPrefix = idPrefix;
+
+    const cleanupListeners = [];
+    const listen = (target, type, handler) => {
+      if (!target || typeof target.addEventListener !== "function") return;
+      target.addEventListener(type, handler);
+      cleanupListeners.push(() => target.removeEventListener(type, handler));
+    };
 
     const api = {
       open() {
@@ -285,18 +297,19 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
       populate() {
         populateForm(undefined, shell, idPrefix);
       },
+      destroy() {
+        while (cleanupListeners.length > 0) {
+          const dispose = cleanupListeners.pop();
+          dispose();
+        }
+        delete shell.dataset.settingsMounted;
+      },
     };
 
-    if (openButton) {
-      openButton.addEventListener("click", () => api.open());
-    }
-    if (closeButton) {
-      closeButton.addEventListener("click", () => api.close());
-    }
-    if (backdrop) {
-      backdrop.addEventListener("click", () => api.close());
-    }
-    document.addEventListener("keydown", (event) => {
+    listen(openButton, "click", () => api.open());
+    listen(closeButton, "click", () => api.close());
+    listen(backdrop, "click", () => api.close());
+    listen(document, "keydown", (event) => {
       if (event.key === "Escape" && api.is_open()) {
         event.preventDefault();
         api.close();
@@ -315,27 +328,25 @@ function populateForm(settings = readSettings(), scope, idPrefix) {
     ];
 
     controlled.forEach((el) => {
-      if (el) {
-        el.addEventListener("change", (event) =>
-          handleControlChange(event, idPrefix),
-        );
-      }
+      listen(el, "change", (event) => handleControlChange(event, idPrefix));
     });
 
     const resetButton = shell.querySelector(".settings-reset-button");
-    if (resetButton) {
-      resetButton.addEventListener("click", () => {
-        const resetSettings =
-          window.UserSettings?.resetSettings?.("settingsDialog.reset");
-        populateForm(resetSettings || readSettings(), shell, idPrefix);
-      });
-    }
+    listen(resetButton, "click", () => {
+      const resetSettings =
+        window.UserSettings?.resetSettings?.("settingsDialog.reset");
+      populateForm(resetSettings || readSettings(), shell, idPrefix);
+    });
 
-    window.addEventListener("userSettingsLoaded", (event) => {
+    listen(window, "userSettingsLoaded", (event) => {
       populateForm(event.detail?.settings || readSettings(), shell, idPrefix);
     });
-    window.addEventListener("userSettingsChanged", (event) => {
+    listen(window, "userSettingsChanged", (event) => {
       populateForm(event.detail?.settings || readSettings(), shell, idPrefix);
+    });
+    listen(window, "pagehide", (event) => {
+      if (event?.persisted === true) return;
+      api.destroy();
     });
 
     // URL override: ?cosmic=on / ?cosmic=off

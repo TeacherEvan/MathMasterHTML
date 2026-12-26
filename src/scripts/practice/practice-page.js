@@ -175,8 +175,14 @@
 
     const problem = state.problems[state.index];
     if (!problem) return;
+    const rawValue = String(elements.answer.value ?? "").trim();
+    if (!rawValue) {
+      setFeedback("Enter a number to check your answer.", "neutral");
+      elements.answer.focus({ preventScroll: true });
+      return;
+    }
     const api = problemsApi();
-    const result = api.checkAnswer(problem, elements.answer.value);
+    const result = api.checkAnswer(problem, rawValue);
     const responseMs = Math.max(0, Date.now() - state.lastAnswerAt);
 
     window.PlayerStorage?.recordPracticeAnswer?.({
@@ -221,6 +227,12 @@
     elements.start.addEventListener("click", startDrill);
     elements.retry.addEventListener("click", startDrill);
     elements.form.addEventListener("submit", handleSubmit);
+    window.addEventListener("pagehide", () => {
+      if (state.advanceTimer) {
+        clearTimeout(state.advanceTimer);
+        state.advanceTimer = null;
+      }
+    });
   }
 
   if (document.readyState === "loading") {
